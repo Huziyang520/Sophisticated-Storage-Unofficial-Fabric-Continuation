@@ -31,7 +31,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "sophisticatedstorage:backpack_chipped_carpenters_table_upgrade_from_storage_chipped_carpenters_table_upgrade"
+        "recipes": "sophisticatedstorage:backpack_chipped_carpenters_table_upgrade_from_storage_chipped_carpenters_table_upgrade"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

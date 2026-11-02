@@ -15,7 +15,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "sophisticatedstorage:chipped/carpenters_table_upgrade"
+        "recipes": "sophisticatedstorage:chipped/carpenters_table_upgrade"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

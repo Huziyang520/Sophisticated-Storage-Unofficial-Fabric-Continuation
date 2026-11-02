@@ -31,7 +31,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "sophisticatedstorage:storage_chipped_alchemy_bench_upgrade_from_backpack_chipped_alchemy_bench_upgrade"
+        "recipes": "sophisticatedstorage:storage_chipped_alchemy_bench_upgrade_from_backpack_chipped_alchemy_bench_upgrade"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

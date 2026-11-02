@@ -31,7 +31,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "sophisticatedstorage:storage_chipped_tinkering_table_upgrade_from_backpack_chipped_tinkering_table_upgrade"
+        "recipes": "sophisticatedstorage:storage_chipped_tinkering_table_upgrade_from_backpack_chipped_tinkering_table_upgrade"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "minecraft:storage_output_from_input"
+        "recipes": "minecraft:storage_output_from_input"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

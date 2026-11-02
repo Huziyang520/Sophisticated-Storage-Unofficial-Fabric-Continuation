@@ -15,7 +15,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "sophisticatedstorage:chipped/glassblower_upgrade"
+        "recipes": "sophisticatedstorage:chipped/glassblower_upgrade"
       },
       "trigger": "minecraft:recipe_unlocked"
     },
