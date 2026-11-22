@@ -4,17 +4,20 @@ import com.google.common.collect.Lists;
 import com.mojang.serialization.MapCodec;
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient;
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.p3pp3rf1y.sophisticatedcore.util.BlockItemBase;
 import net.p3pp3rf1y.sophisticatedcore.util.StreamCodecHelper;
 import net.p3pp3rf1y.sophisticatedstorage.SophisticatedStorage;
 import net.p3pp3rf1y.sophisticatedstorage.init.ModBlocks;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 public class BaseTierWoodenStorageIngredient implements CustomIngredient {
 	public static final BaseTierWoodenStorageIngredient INSTANCE = new BaseTierWoodenStorageIngredient();
@@ -24,12 +27,12 @@ public class BaseTierWoodenStorageIngredient implements CustomIngredient {
 	}
 
 	@Override
-	public boolean test(@Nullable ItemStack stack) {
-		return stack != null && stack.is(ModBlocks.BASE_TIER_WOODEN_STORAGE_TAG);
+	public boolean test(ItemStack stack) {
+		return stack.is(ModBlocks.BASE_TIER_WOODEN_STORAGE_TAG);
 	}
 
 	@Override
-	public List<ItemStack> getMatchingStacks() {
+	public Stream<Holder<Item>> items() {
 		List<ItemStack> itemStacks = Lists.newArrayList();
 		if (ModBlocks.CHEST_ITEM.get() instanceof BlockItemBase itemBase) {
 			itemBase.addCreativeTabItems(itemStacks::add);
@@ -38,7 +41,7 @@ public class BaseTierWoodenStorageIngredient implements CustomIngredient {
 			itemBase.addCreativeTabItems(itemStacks::add);
 		}
 
-		return itemStacks;
+		return itemStacks.stream().map(stack -> BuiltInRegistries.ITEM.wrapAsHolder(stack.getItem()));
 	}
 
 	@Override
@@ -61,12 +64,12 @@ public class BaseTierWoodenStorageIngredient implements CustomIngredient {
 		}
 
 		@Override
-		public MapCodec<BaseTierWoodenStorageIngredient> getCodec(boolean allowEmpty) {
+		public MapCodec<BaseTierWoodenStorageIngredient> getCodec() {
 			return CODEC;
 		}
 
 		@Override
-		public StreamCodec<RegistryFriendlyByteBuf, BaseTierWoodenStorageIngredient> getPacketCodec() {
+		public StreamCodec<RegistryFriendlyByteBuf, BaseTierWoodenStorageIngredient> getStreamCodec() {
 			return PACKET_CODEC;
 		}
 	}

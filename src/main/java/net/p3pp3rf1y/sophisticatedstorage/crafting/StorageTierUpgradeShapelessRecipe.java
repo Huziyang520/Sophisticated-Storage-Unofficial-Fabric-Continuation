@@ -1,10 +1,14 @@
 package net.p3pp3rf1y.sophisticatedstorage.crafting;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.NormalCraftingRecipe;
+import net.minecraft.world.item.crafting.PlacementInfo;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.level.Level;
 import net.p3pp3rf1y.sophisticatedcore.crafting.IWrapperRecipe;
 import net.p3pp3rf1y.sophisticatedcore.crafting.RecipeWrapperSerializer;
@@ -14,13 +18,18 @@ import net.p3pp3rf1y.sophisticatedstorage.item.ChestBlockItem;
 import net.p3pp3rf1y.sophisticatedstorage.item.StackStorageWrapper;
 import net.p3pp3rf1y.sophisticatedstorage.item.StorageBlockItem;
 
+import java.util.List;
 import java.util.Optional;
 
-public class StorageTierUpgradeShapelessRecipe extends ShapelessRecipe implements IWrapperRecipe<ShapelessRecipe> {
+/**
+ * 26.3 keeps the wrapped shapeless recipe's result and ingredients private, so this delegates
+ * to the wrapped recipe instead of rebuilding it in the constructor.
+ */
+public class StorageTierUpgradeShapelessRecipe extends NormalCraftingRecipe implements IWrapperRecipe<ShapelessRecipe> {
 	private final ShapelessRecipe compose;
 
 	public StorageTierUpgradeShapelessRecipe(ShapelessRecipe compose) {
-		super(compose.getGroup(), compose.category(), compose.result, compose.getIngredients());
+		super(new Recipe.CommonInfo(compose.showNotification()), new CraftingRecipe.CraftingBookInfo(compose.category(), compose.group()));
 		this.compose = compose;
 	}
 
@@ -30,16 +39,21 @@ public class StorageTierUpgradeShapelessRecipe extends ShapelessRecipe implement
 	}
 
 	@Override
-	public boolean matches(CraftingInput input, Level level) {
-		return super.matches(input, level) && getOriginalStorage(input).isPresent();
+	protected PlacementInfo createPlacementInfo() {
+		return compose.placementInfo();
 	}
 
 	@Override
-	public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
-		ItemStack upgradedStorage = super.assemble(input, registries);
+	public boolean matches(CraftingInput input, Level level) {
+		return compose.matches(input, level) && getOriginalStorage(input).isPresent();
+	}
+
+	@Override
+	public ItemStack assemble(CraftingInput input) {
+		ItemStack upgradedStorage = compose.assemble(input);
 		getOriginalStorage(input).ifPresent(originalStorage -> upgradedStorage.applyComponents(originalStorage.getComponents()));
 		if (upgradedStorage.sophisticatedCore_has(ModCoreDataComponents.STORAGE_UUID)) {
-			StackStorageWrapper storageWrapper = StackStorageWrapper.fromStack(registries, upgradedStorage);
+			StackStorageWrapper storageWrapper = StackStorageWrapper.fromStack(upgradedStorage);
 			StorageBlockItem.setNumberOfInventorySlots(upgradedStorage, storageWrapper.getDefaultNumberOfInventorySlots());
 			StorageBlockItem.setNumberOfUpgradeSlots(upgradedStorage, storageWrapper.getDefaultNumberOfUpgradeSlots());
 		}
@@ -49,6 +63,11 @@ public class StorageTierUpgradeShapelessRecipe extends ShapelessRecipe implement
 	@Override
 	public boolean isSpecial() {
 		return true;
+	}
+
+	@Override
+	public List<RecipeDisplay> display() {
+		return compose.display();
 	}
 
 	private Optional<ItemStack> getOriginalStorage(CraftingInput inv) {
@@ -68,9 +87,7 @@ public class StorageTierUpgradeShapelessRecipe extends ShapelessRecipe implement
 		return ModBlocks.STORAGE_TIER_UPGRADE_SHAPELESS_RECIPE_SERIALIZER.get();
 	}
 
-	public static class Serializer extends RecipeWrapperSerializer<ShapelessRecipe, StorageTierUpgradeShapelessRecipe> {
-		public Serializer() {
-			super(StorageTierUpgradeShapelessRecipe::new, RecipeSerializer.SHAPELESS_RECIPE);
-		}
+	public static RecipeSerializer<StorageTierUpgradeShapelessRecipe> createSerializer() {
+		return RecipeWrapperSerializer.create(StorageTierUpgradeShapelessRecipe::new, ShapelessRecipe.SERIALIZER);
 	}
 }

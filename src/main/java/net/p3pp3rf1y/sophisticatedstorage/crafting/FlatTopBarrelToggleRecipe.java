@@ -1,11 +1,15 @@
 package net.p3pp3rf1y.sophisticatedstorage.crafting;
 
-import net.minecraft.core.HolderLookup;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
+import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 import net.p3pp3rf1y.sophisticatedstorage.block.BarrelBlock;
@@ -13,8 +17,16 @@ import net.p3pp3rf1y.sophisticatedstorage.init.ModBlocks;
 import net.p3pp3rf1y.sophisticatedstorage.item.BarrelBlockItem;
 
 public class FlatTopBarrelToggleRecipe extends CustomRecipe {
+	public static final MapCodec<FlatTopBarrelToggleRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+			CraftingBookCategory.CODEC.optionalFieldOf("category", CraftingBookCategory.MISC).forGetter(CustomRecipe::category)
+	).apply(instance, FlatTopBarrelToggleRecipe::new));
+
+	public static final StreamCodec<RegistryFriendlyByteBuf, FlatTopBarrelToggleRecipe> STREAM_CODEC = StreamCodec.composite(
+			CraftingBookCategory.STREAM_CODEC, CustomRecipe::category,
+			FlatTopBarrelToggleRecipe::new);
+
 	public FlatTopBarrelToggleRecipe(CraftingBookCategory category) {
-		super(category);
+		super();
 	}
 
 	@Override
@@ -37,7 +49,7 @@ public class FlatTopBarrelToggleRecipe extends CustomRecipe {
 	}
 
 	@Override
-	public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+	public ItemStack assemble(CraftingInput input) {
 		for (int i = 0; i < input.size(); i++) {
 			ItemStack item = input.getItem(i);
 			if (item.isEmpty()) {
@@ -55,13 +67,17 @@ public class FlatTopBarrelToggleRecipe extends CustomRecipe {
 		return ItemStack.EMPTY;
 	}
 
+	/**
+	 * 26.3 replaced the size check with placement info; the storage grid accepts both shapes.
+	 */
 	@Override
-	public boolean canCraftInDimensions(int width, int height) {
-		return width * height >= 1;
+	public PlacementInfo placementInfo() {
+		return PlacementInfo.NOT_PLACEABLE;
 	}
 
 	@Override
-	public RecipeSerializer<?> getSerializer() {
-		return ModBlocks.FLAT_TOP_BARREL_TOGGLE_RECIPE_SERIALIZER.get();
+	@SuppressWarnings("unchecked")
+	public RecipeSerializer<? extends CustomRecipe> getSerializer() {
+		return (RecipeSerializer<? extends CustomRecipe>) ModBlocks.FLAT_TOP_BARREL_TOGGLE_RECIPE_SERIALIZER.get();
 	}
 }

@@ -24,7 +24,7 @@ public class StackStorageWrapper extends StorageWrapper {
 		setStorageStack(storageStack);
 	}
 
-	public static StackStorageWrapper fromStack(HolderLookup.Provider registries, ItemStack stack) {
+	public static StackStorageWrapper fromStack(ItemStack stack) {
 		StackStorageWrapper stackStorageWrapper = StorageWrapperRepository.getStorageWrapper(stack, StackStorageWrapper.class, StackStorageWrapper::new);
 		UUID uuid = stack.sophisticatedCore_get(ModCoreDataComponents.STORAGE_UUID);
 		if (uuid != null) {

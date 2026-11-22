@@ -1,14 +1,18 @@
 package net.p3pp3rf1y.sophisticatedstorage.crafting;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
+import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
@@ -24,8 +28,16 @@ import java.util.List;
 import java.util.Map;
 
 public class BarrelMaterialRecipe extends CustomRecipe {
+	public static final MapCodec<BarrelMaterialRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+			CraftingBookCategory.CODEC.optionalFieldOf("category", CraftingBookCategory.MISC).forGetter(CustomRecipe::category)
+	).apply(instance, BarrelMaterialRecipe::new));
+
+	public static final StreamCodec<RegistryFriendlyByteBuf, BarrelMaterialRecipe> STREAM_CODEC = StreamCodec.composite(
+			CraftingBookCategory.STREAM_CODEC, CustomRecipe::category,
+			BarrelMaterialRecipe::new);
+
 	public BarrelMaterialRecipe(CraftingBookCategory category) {
-		super(category);
+		super();
 	}
 
 	@Override
@@ -86,7 +98,7 @@ public class BarrelMaterialRecipe extends CustomRecipe {
 	}
 
 	@Override
-	public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+	public ItemStack assemble(CraftingInput input) {
 		int barrelColumn = -1;
 		int barrelRow = -1;
 		ItemStack barrelStackCopy = ItemStack.EMPTY;
@@ -183,13 +195,17 @@ public class BarrelMaterialRecipe extends CustomRecipe {
 		}
 	}
 
+	/**
+	 * 26.3 replaced the size check with placement info; the storage grid accepts both shapes.
+	 */
 	@Override
-	public boolean canCraftInDimensions(int width, int height) {
-		return width * height > 1;
+	public PlacementInfo placementInfo() {
+		return PlacementInfo.NOT_PLACEABLE;
 	}
 
 	@Override
-	public RecipeSerializer<?> getSerializer() {
-		return ModBlocks.BARREL_MATERIAL_RECIPE_SERIALIZER.get();
+	@SuppressWarnings("unchecked")
+	public RecipeSerializer<? extends CustomRecipe> getSerializer() {
+		return (RecipeSerializer<? extends CustomRecipe>) ModBlocks.BARREL_MATERIAL_RECIPE_SERIALIZER.get();
 	}
 }

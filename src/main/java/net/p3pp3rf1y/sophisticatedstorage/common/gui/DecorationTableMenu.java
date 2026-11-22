@@ -1,6 +1,6 @@
 package net.p3pp3rf1y.sophisticatedstorage.common.gui;
 
-import io.github.fabricators_of_create.porting_lib.transfer.item.ItemStackHandler;
+import net.p3pp3rf1y.sophisticatedcore.platform.ItemStackHandler;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.core.BlockPos;

@@ -26,7 +26,7 @@ public class ClientStorageContentsTooltip extends ClientStorageContentsTooltipBa
 	@Override
 	public void renderImage(Font font, int leftX, int topY, GuiGraphics guiGraphics) {
 		//noinspection DataFlowIssue - level definitely exists here
-		renderTooltip(StackStorageWrapper.fromStack(Minecraft.getInstance().level.registryAccess(), storageItem), font, leftX, topY, guiGraphics);
+		renderTooltip(StackStorageWrapper.fromStack(storageItem), font, leftX, topY, guiGraphics);
 	}
 
 	public ClientStorageContentsTooltip(StorageContentsTooltip tooltip) {

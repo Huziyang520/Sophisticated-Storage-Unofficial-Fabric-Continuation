@@ -1,39 +1,42 @@
 package net.p3pp3rf1y.sophisticatedstorage.crafting;
 
-import io.github.fabricators_of_create.porting_lib.transfer.item.ItemItemStorages;
-import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
-import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
-import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
-import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.NormalCraftingRecipe;
+import net.minecraft.world.item.crafting.PlacementInfo;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.level.Level;
 import net.p3pp3rf1y.sophisticatedcore.crafting.IWrapperRecipe;
 import net.p3pp3rf1y.sophisticatedcore.crafting.RecipeWrapperSerializer;
-import net.p3pp3rf1y.sophisticatedcore.util.Capabilities;
-import net.p3pp3rf1y.sophisticatedcore.util.InventoryHelper;
 import net.p3pp3rf1y.sophisticatedstorage.init.ModBlocks;
 import net.p3pp3rf1y.sophisticatedstorage.item.StackStorageWrapper;
 import net.p3pp3rf1y.sophisticatedstorage.item.WoodStorageBlockItem;
-import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Optional;
 
-public class ShulkerBoxFromVanillaShapelessRecipe extends ShapelessRecipe implements IWrapperRecipe<ShapelessRecipe> {
+/**
+ * 26.3 keeps the wrapped shapeless recipe's result and ingredients private, so this delegates
+ * to the wrapped recipe instead of rebuilding it in the constructor.
+ */
+public class ShulkerBoxFromVanillaShapelessRecipe extends NormalCraftingRecipe implements IWrapperRecipe<ShapelessRecipe> {
 	private final ShapelessRecipe compose;
 
 	public ShulkerBoxFromVanillaShapelessRecipe(ShapelessRecipe compose) {
-		super(compose.getGroup(), compose.category(), compose.result, compose.getIngredients());
+		super(new Recipe.CommonInfo(compose.showNotification()), new CraftingRecipe.CraftingBookInfo(compose.category(), compose.group()));
 		this.compose = compose;
 	}
 
 	@Override
 	public boolean matches(CraftingInput input, Level level) {
-		return super.matches(input, level) && getVanillaShulkerBox(input).map(storage -> !(storage.getItem() instanceof WoodStorageBlockItem) || !WoodStorageBlockItem.isPacked(storage)).orElse(false);
+		return compose.matches(input, level) && getVanillaShulkerBox(input).map(storage -> !(storage.getItem() instanceof WoodStorageBlockItem) || !WoodStorageBlockItem.isPacked(storage)).orElse(false);
 	}
 
 	@Override
@@ -42,18 +45,24 @@ public class ShulkerBoxFromVanillaShapelessRecipe extends ShapelessRecipe implem
 	}
 
 	@Override
-	public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
-		ItemStack upgradedStorage = super.assemble(input, registries);
+	protected PlacementInfo createPlacementInfo() {
+		return compose.placementInfo();
+	}
+
+	@Override
+	public ItemStack assemble(CraftingInput input) {
+		ItemStack upgradedStorage = compose.assemble(input);
 		getVanillaShulkerBox(input).ifPresent(vanillaShulkerBox -> {
-			@Nullable Storage<ItemVariant> itemCap = ContainerItemContext.withConstant(vanillaShulkerBox).find(ItemStorage.ITEM);
-			if (itemCap != null) {
-				StackStorageWrapper wrapper = StackStorageWrapper.fromStack(registries, upgradedStorage);
-				InventoryHelper.iterate(itemCap, stack -> {
-					if (!stack.isEmpty()) {
-						wrapper.getInventoryHandler().insertItem(stack, false);
-					}
-				});
+			ItemContainerContents contents = vanillaShulkerBox.get(DataComponents.CONTAINER);
+			if (contents == null) {
+				return;
 			}
+			StackStorageWrapper wrapper = StackStorageWrapper.fromStack(upgradedStorage);
+			contents.nonEmptyItemCopyStream().forEach(stack -> {
+				if (!stack.isEmpty()) {
+					wrapper.getInventoryHandler().insertItem(stack, false);
+				}
+			});
 		});
 		return upgradedStorage;
 	}
@@ -61,6 +70,11 @@ public class ShulkerBoxFromVanillaShapelessRecipe extends ShapelessRecipe implem
 	@Override
 	public boolean isSpecial() {
 		return true;
+	}
+
+	@Override
+	public List<RecipeDisplay> display() {
+		return compose.display();
 	}
 
 	private Optional<ItemStack> getVanillaShulkerBox(CraftingInput input) {
@@ -79,9 +93,7 @@ public class ShulkerBoxFromVanillaShapelessRecipe extends ShapelessRecipe implem
 		return ModBlocks.SHULKER_BOX_FROM_VANILLA_SHAPELESS_RECIPE_SERIALIZER.get();
 	}
 
-	public static class Serializer extends RecipeWrapperSerializer<ShapelessRecipe, ShulkerBoxFromVanillaShapelessRecipe> {
-		public Serializer() {
-			super(ShulkerBoxFromVanillaShapelessRecipe::new, RecipeSerializer.SHAPELESS_RECIPE);
-		}
+	public static RecipeSerializer<ShulkerBoxFromVanillaShapelessRecipe> createSerializer() {
+		return RecipeWrapperSerializer.create(ShulkerBoxFromVanillaShapelessRecipe::new, ShapelessRecipe.SERIALIZER);
 	}
 }

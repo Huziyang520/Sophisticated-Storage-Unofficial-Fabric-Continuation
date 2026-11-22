@@ -50,7 +50,7 @@ public class WoodStorageBlockItem extends StorageBlockItem {
             if (tooltipFlag.isAdvanced()) {
                 HolderLookup.Provider registries = context.registries();
                 if (registries != null) {
-                    StackStorageWrapper.fromStack(registries, stack).getContentsUuid().ifPresent(uuid -> tooltip.add(Component.literal("UUID: " + uuid).withStyle(ChatFormatting.DARK_GRAY)));
+                    StackStorageWrapper.fromStack(stack).getContentsUuid().ifPresent(uuid -> tooltip.add(Component.literal("UUID: " + uuid).withStyle(ChatFormatting.DARK_GRAY)));
                 }
             }
             if (!Screen.hasShiftDown()) {

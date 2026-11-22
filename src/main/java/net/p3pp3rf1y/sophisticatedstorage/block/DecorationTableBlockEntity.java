@@ -1,7 +1,7 @@
 package net.p3pp3rf1y.sophisticatedstorage.block;
 
-import io.github.fabricators_of_create.porting_lib.core.util.Lazy;
-import io.github.fabricators_of_create.porting_lib.transfer.item.ItemStackHandler;
+import com.google.common.base.Suppliers;
+import net.p3pp3rf1y.sophisticatedcore.platform.ItemStackHandler;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.minecraft.core.BlockPos;
@@ -37,6 +37,7 @@ import net.p3pp3rf1y.sophisticatedstorage.util.DecorationHelper;
 import javax.annotation.Nullable;
 import java.util.*;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 public class DecorationTableBlockEntity extends BlockEntity {
@@ -51,7 +52,7 @@ public class DecorationTableBlockEntity extends BlockEntity {
 	public static final int GREEN_DYE_SLOT = 1;
 	public static final int BLUE_DYE_SLOT = 2;
 	// Need to make this lazy as don't have a priority system for mod loading, therefore SophisticatedStorageInMotion can load before SophisticatedStorage is loaded
-	public static final Lazy<Set<Item>> STORAGES_WIHOUT_TOP_INNER_TRIM = Lazy.of(() -> Set.of(ModBlocks.BARREL_ITEM.get(), ModBlocks.COPPER_BARREL_ITEM.get(), ModBlocks.IRON_BARREL_ITEM.get(), ModBlocks.GOLD_BARREL_ITEM.get(), ModBlocks.DIAMOND_BARREL_ITEM.get(), ModBlocks.NETHERITE_BARREL_ITEM.get(),
+	public static final Supplier<Set<Item>> STORAGES_WIHOUT_TOP_INNER_TRIM = Suppliers.memoize(() -> Set.of(ModBlocks.BARREL_ITEM.get(), ModBlocks.COPPER_BARREL_ITEM.get(), ModBlocks.IRON_BARREL_ITEM.get(), ModBlocks.GOLD_BARREL_ITEM.get(), ModBlocks.DIAMOND_BARREL_ITEM.get(), ModBlocks.NETHERITE_BARREL_ITEM.get(),
 			ModBlocks.LIMITED_BARREL_1_ITEM.get(), ModBlocks.LIMITED_COPPER_BARREL_1_ITEM.get(), ModBlocks.LIMITED_IRON_BARREL_1_ITEM.get(), ModBlocks.LIMITED_GOLD_BARREL_1_ITEM.get(), ModBlocks.LIMITED_DIAMOND_BARREL_1_ITEM.get(), ModBlocks.LIMITED_NETHERITE_BARREL_1_ITEM.get()));
 
 	private static final Map<Predicate<ItemStack>, IItemDecorator> ITEM_DECORATORS = new LinkedHashMap<>();

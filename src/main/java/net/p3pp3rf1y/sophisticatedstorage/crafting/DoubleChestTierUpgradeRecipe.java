@@ -1,8 +1,9 @@
 package net.p3pp3rf1y.sophisticatedstorage.crafting;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.Level;
@@ -20,7 +21,7 @@ public class DoubleChestTierUpgradeRecipe extends ShapedRecipe implements IWrapp
 	private final ShapedRecipe compose;
 
 	public DoubleChestTierUpgradeRecipe(ShapedRecipe compose) {
-		super(compose.getGroup(), compose.category(), compose.pattern, compose.result);
+		super(new Recipe.CommonInfo(true), new CraftingRecipe.CraftingBookInfo(compose.category(), compose.group()), compose.pattern, compose.result);
 		this.compose = compose;
 	}
 
@@ -35,13 +36,13 @@ public class DoubleChestTierUpgradeRecipe extends ShapedRecipe implements IWrapp
 	}
 
 	@Override
-	public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
-		ItemStack upgradedStorage = super.assemble(input, registries);
+	public ItemStack assemble(CraftingInput input) {
+		ItemStack upgradedStorage = super.assemble(input);
 		getDoubleChest(input).ifPresent(originalStorage -> {
 			upgradedStorage.applyComponents(originalStorage.getComponents());
 		});
 		if (upgradedStorage.sophisticatedCore_has(ModCoreDataComponents.STORAGE_UUID)) {
-			StackStorageWrapper storageWrapper = StackStorageWrapper.fromStack(registries, upgradedStorage);
+			StackStorageWrapper storageWrapper = StackStorageWrapper.fromStack(upgradedStorage);
 			StorageBlockItem.setNumberOfInventorySlots(upgradedStorage, storageWrapper.getDefaultNumberOfInventorySlots() * 2);
 			StorageBlockItem.setNumberOfUpgradeSlots(upgradedStorage, storageWrapper.getDefaultNumberOfUpgradeSlots() * 2);
 		}
@@ -69,9 +70,7 @@ public class DoubleChestTierUpgradeRecipe extends ShapedRecipe implements IWrapp
 		return ModBlocks.DOUBLE_CHEST_TIER_UPGRADE_RECIPE_SERIALIZER.get();
 	}
 
-	public static class Serializer extends RecipeWrapperSerializer<ShapedRecipe, DoubleChestTierUpgradeRecipe> {
-		public Serializer() {
-			super(DoubleChestTierUpgradeRecipe::new, RecipeSerializer.SHAPED_RECIPE);
-		}
+	public static RecipeSerializer<DoubleChestTierUpgradeRecipe> createSerializer() {
+		return RecipeWrapperSerializer.create(DoubleChestTierUpgradeRecipe::new, ShapedRecipe.SERIALIZER);
 	}
 }

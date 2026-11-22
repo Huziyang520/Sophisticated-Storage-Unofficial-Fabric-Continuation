@@ -1,10 +1,11 @@
 package net.p3pp3rf1y.sophisticatedstorage.crafting;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.Level;
@@ -21,7 +22,7 @@ public class ShulkerBoxFromChestRecipe extends ShapedRecipe implements IWrapperR
 	private final ShapedRecipe compose;
 
 	public ShulkerBoxFromChestRecipe(ShapedRecipe compose) {
-		super(compose.getGroup(), compose.category(), compose.pattern, compose.result);
+		super(new Recipe.CommonInfo(true), new CraftingRecipe.CraftingBookInfo(compose.category(), compose.group()), compose.pattern, compose.result);
 		this.compose = compose;
 	}
 
@@ -46,8 +47,8 @@ public class ShulkerBoxFromChestRecipe extends ShapedRecipe implements IWrapperR
 	}
 
 	@Override
-	public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
-		ItemStack shulker = super.assemble(input, registries);
+	public ItemStack assemble(CraftingInput input) {
+		ItemStack shulker = super.assemble(input);
 		getChest(input).ifPresent(chest -> {
 			if (chest.has(DataComponents.CUSTOM_NAME)) {
 				shulker.sophisticatedCore_set(DataComponents.CUSTOM_NAME, chest.getHoverName());
@@ -70,9 +71,7 @@ public class ShulkerBoxFromChestRecipe extends ShapedRecipe implements IWrapperR
 		return ModBlocks.SHULKER_BOX_FROM_CHEST_RECIPE_SERIALIZER.get();
 	}
 
-	public static class Serializer extends RecipeWrapperSerializer<ShapedRecipe, ShulkerBoxFromChestRecipe> {
-		public Serializer() {
-			super(ShulkerBoxFromChestRecipe::new, RecipeSerializer.SHAPED_RECIPE);
-		}
+	public static RecipeSerializer<ShulkerBoxFromChestRecipe> createSerializer() {
+		return RecipeWrapperSerializer.create(ShulkerBoxFromChestRecipe::new, ShapedRecipe.SERIALIZER);
 	}
 }
