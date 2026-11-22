@@ -26,9 +26,6 @@
         "jade": [
             "net.p3pp3rf1y.sophisticatedstorage.compat.jade.StorageJadePlugin"
         ],
-        "emi": [
-            "net.p3pp3rf1y.sophisticatedstorage.compat.emi.EmiCompat"
-        ],
         "jei_mod_plugin": [
             "net.p3pp3rf1y.sophisticatedstorage.compat.jei.StoragePlugin"
         ],
@@ -39,15 +36,20 @@
             "net.p3pp3rf1y.sophisticatedstorage.compat.rei.REIClientCompat"
         ]
     },
+    "mixins": [
+        "sophisticatedstorage.mixins.json"
+    ],
     "accessWidener": "sophisticatedstorage.accesswidener",
     "depends": {
         "fabricloader": ">=${loader_version}",
         "fabric-api": ">=${fabric_version}",
         "minecraft": "${minecraft_version}",
-        "sophisticatedcore": "${sc_version}"
+        "sophisticatedcore": "${sc_version}",
+        "forgeconfigapiport": ">=${forge_config_version}"
     },
     "suggests": {
-        "modmenu": "*"
+        "modmenu": "*",
+        "sophisticatedbackpacks": "${sb_version}"
     },
     "custom": {
         "modmenu": {

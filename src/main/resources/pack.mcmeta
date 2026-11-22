@@ -1,6 +1,7 @@
 {
-    "pack": {
-    "pack_format": 8,
-        "description": "Resources used in SophisticatedStorage"
-    }
+  "pack": {
+    "min_format": 97,
+    "max_format": 121,
+    "description": "Resources used in SophisticatedStorage"
+  }
 }

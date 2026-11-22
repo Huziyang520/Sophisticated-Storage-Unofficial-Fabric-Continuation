@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "priority": 1100,
+  "minVersion": "0.8",
+  "package": "net.p3pp3rf1y.sophisticatedstorage.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

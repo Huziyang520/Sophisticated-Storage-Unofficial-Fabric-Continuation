@@ -19,42 +19,24 @@ apply from: getProject().file('gradle/package-info.gradle')
 idea {
     module {
         downloadJavadoc = true
-        downloadSources = true
+        // downloadSources = true
     }
 }
 
 repositories {
     mavenLocal()
+    // Domestic mirrors first, official sources as fallback.
+    maven { name = 'Aliyun Public'; url = 'https://maven.aliyun.com/repository/public' }
     mavenCentral()
 
-    maven {
-        name = 'ParchmentMC'
-        url = 'https://maven.parchmentmc.org'
-    }
-
-    maven { url = "https://maven.fabricmc.net/" } // FAPI, Loader
-    maven { url = "https://maven.quiltmc.org/repository/release" } // QM
-    maven {
-        name = "GitHubPackages"
-        url = uri("https://maven.pkg.github.com/Salandora/Porting-Lib")
-        credentials {
-            username = System.getenv("USERNAME")
-            password = System.getenv("READ_PACKAGES_TOKEN")
-        }
-        content {
-            includeGroupByRegex "io.github.fabricators_of_create.Porting-Lib.*"
-        }
-    }
-    maven { url = "https://mvn.devos.one/snapshots/" } // Create, Porting Lib
-    maven { url = "https://mvn.devos.one/releases/" } // Porting Lib
-
+    maven { url = "https://maven.fabricmc.net/" } // Fabric API, Loader
+    maven { url = "https://maven.shedaniel.me/" } // Cloth Config, REI
+    maven { url = "https://maven.terraformersmc.com/releases/" } // Mod Menu
     maven { // Forge Config API Port
         name = "Fuzs Mod Resources"
         url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/"
     }
-    maven { url = "https://maven.nova-committee.cn/releases" } // Modern KeyBinding
-    maven { url = "https://maven.terraformersmc.com/releases/" } // Emi
-    maven { url = "https://maven.shedaniel.me/" } // REI and deps
+    maven { url = "https://modmaven.dev" } // JEI
     exclusiveContent {
         forRepository {
             maven {
@@ -66,38 +48,6 @@ repositories {
             includeGroup "maven.modrinth"
         }
     }
-    maven {
-        name = "entity reach"
-        url = "https://maven.jamieswhiteshirt.com/libs-release/"
-    }
-
-    maven { url = "https://maven.ladysnake.org/releases" } // CCA, for Trinkets
-    maven { url = "https://www.cursemaven.com" } // Balm, CraftingTweaks
-    maven { url = "https://modmaven.dev" } // Jei
-    maven { url = "https://maven.resourcefulbees.com/repository/maven-public/" } // Chipped, resourcefullib, athena
-    maven { url = 'https://maven.cafeteria.dev/releases/' } // NoIndium
-    maven {
-        name = "GitHubPackagesCore"
-        url = uri("https://maven.pkg.github.com/Salandora/SophisticatedCore")
-        credentials {
-            username = System.getenv("USERNAME")
-            password = System.getenv("READ_PACKAGES_TOKEN")
-        }
-        content {
-            includeGroupByRegex "sophisticatedcore.*"
-        }
-    }
-    maven {
-        name = "GitHubPackagesBackpacks"
-        url = uri("https://maven.pkg.github.com/Salandora/SophisticatedBackpacks")
-        credentials {
-            username = System.getenv("USERNAME")
-            password = System.getenv("READ_PACKAGES_TOKEN")
-        }
-        content {
-            includeGroupByRegex "sophisticatedbackpacks.*"
-        }
-    }
 }
 
 group = mod_group_id
@@ -106,6 +56,12 @@ logger.lifecycle("${project.name} version: ${project.version}")
 
 base {
     archivesName = "${mod_id}"
+}
+
+// Jar name follows <mod_id>-<mod_version>-<loader>-<mc>.jar; project.version stays the maven/CI version.
+ext.jarFileVersion = "${project.mod_version}-fabric-${project.minecraft_version}"
+tasks.withType(Jar).configureEach {
+    archiveVersion = project.jarFileVersion
 }
 
 fabricApi {
@@ -187,78 +143,45 @@ configurations.all {
 
 dependencies {
     minecraft("com.mojang:minecraft:$project.minecraft_version")
-    mappings(loom.officialMojangMappings())
 
     // Fabric Loader
-    modImplementation("net.fabricmc:fabric-loader:$project.loader_version")
-    modImplementation("net.fabricmc.fabric-api:fabric-api:$project.fabric_version")
+    implementation("net.fabricmc:fabric-loader:$project.loader_version")
+    implementation("net.fabricmc.fabric-api:fabric-api:$project.fabric_version")
 
     implementation("javax.annotation:javax.annotation-api:1.3.2")
     implementation("com.google.code.findbugs:jsr305:3.0.2")
 
+    implementation("fuzs.forgeconfigapiport:forgeconfigapiport-fabric:$project.forge_config_api_port_version")
+
     if (findProject(":SophisticatedCore") != null) {
         implementation project(path: ":SophisticatedCore", configuration: "namedElements")
-        var core = project(":SophisticatedCore")
-        if (core.porting_lib_modules != "none") {
-            for (def module in core.porting_lib_modules.split(',')) {
-                modApi("io.github.fabricators_of_create.Porting-Lib:${module.trim()}:$core.porting_lib_version+$minecraft_version")
-            }
-        }
     } else {
-        modImplementation("sophisticatedcore:sophisticatedcore:${sc_version}")
+        implementation("sophisticatedcore:sophisticatedcore:${sc_version}")
     }
 
     if (findProject(":SophisticatedBackpacks") != null) {
         implementation project(path: ":SophisticatedBackpacks", configuration: "namedElements")
     } else {
-        modImplementation("sophisticatedbackpacks:sophisticatedbackpacks:${sb_version}") {
+        compileOnly("sophisticatedbackpacks:sophisticatedbackpacks:${sb_version}") {
             transitive = false
         }
     }
 
-    if (porting_lib_modules != "none") {
-        for (def module in porting_lib_modules.split(',')) {
-            modApi(include("io.github.fabricators_of_create.Porting-Lib:${module.trim()}:$porting_lib_version+$minecraft_version"))
-        }
-    }
-
-
-    // EMI
-    modCompileOnly("dev.emi:emi-fabric:$emi_version")
     // JEI
-    //modCompileOnlyApi("mezz.jei:jei-$minecraft_version-common-api:$jei_version")
-    modCompileOnly("mezz.jei:jei-$minecraft_version-fabric:$jei_version")
+    compileOnly("mezz.jei:jei-$minecraft_version-fabric:$jei_version")
     // REI
-    modCompileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:$rei_version")
-    modCompileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:$rei_version")
-    modCompileOnly("me.shedaniel:RoughlyEnoughItems-fabric:${project.rei_version}")
+    compileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:$rei_version")
+    compileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:$rei_version")
+    compileOnly("me.shedaniel:RoughlyEnoughItems-fabric:${project.rei_version}")
 
-    modCompileOnly("maven.modrinth:sodium:${sodium_version}")
+    compileOnly("me.shedaniel.cloth:cloth-config-fabric:$project.cloth_config_version")
+    compileOnly("com.terraformersmc:modmenu:$project.modmenu_version")
 
-    modCompileOnly("me.shedaniel.cloth:cloth-config-fabric:$project.cloth_config_version")
+    // Jade
+    compileOnly("maven.modrinth:jade:${project.jade_version}")
 
-    modCompileOnly("curse.maven:jade-324717:${jade_version}")
-
-    modCompileOnly("curse.maven:litematica-308892:$project.litematica_cf_file_id")
-    modCompileOnly("curse.maven:malilib-303119:$project.malilib_cf_file_id")
-
-    modCompileOnly("curse.maven:craftingtweaks-502516:${project.crafting_tweaks_cf_file_id}")
-    modCompileOnly("curse.maven:balm-500525:${project.balm_cf_file_id}")
-
-    modCompileOnly("earth.terrarium.chipped:chipped-fabric-${minecraft_version}:${project.chipped_version}")
-    modLocalRuntime("earth.terrarium.chipped:chipped-fabric-${minecraft_version}:${project.chipped_version}")
-
-    // Tom's Storage Network
-    modCompileOnly("maven.modrinth:toms-storage:${project.toms_storage_version}")
-    modCompileOnly("org.ladysnake.cardinal-components-api:cardinal-components-base:${project.cca_version}")
-    modCompileOnly("org.ladysnake.cardinal-components-api:cardinal-components-block:${project.cca_version}")
-
-    /*modCompileOnly("committee.nova.mkb.fabric:mkb-${project.minecraft_version}:${project.mkb_mod_version}") {
-        transitive = false
-    }*/
-    /*modCompileOnly("maven.modrinth:modernkeybinding:${project.mkb_modrinth_mod_version}") {
-        transitive = false
-    }*/
+    compileOnly("maven.modrinth:crafting-tweaks:${project.crafting_tweaks_version}")
+    compileOnly("maven.modrinth:balm:${project.balm_version}")
 
     testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
     testImplementation 'org.junit.jupiter:junit-jupiter-api:5.9.+'
@@ -314,7 +237,7 @@ processResources {
             mod_id              : project.mod_id,
             mod_name            : project.mod_name,
             mod_license         : project.mod_license,
-            mod_version         : version.replace(getStable(), ""), // remove the getStable string so that fabric loader can catch version mismatches, only important for snapshots
+            mod_version         : project.mod_version,
             mod_issue_tracker_url: project.mod_issue_tracker_url,
             mod_sources_url     : project.mod_sources_url,
             mod_logo_file       : project.mod_logo_file,
@@ -324,8 +247,10 @@ processResources {
             minecraft_version   : project.minecraft_version,
             loader_version      : project.loader_version,
             fabric_version      : project.fabric_version,
+            forge_config_version: project.forge_config_api_port_version,
             sc_version          : mavenVersionToFabric(project.sc_version),
-            porting_lib_version : project.porting_lib_version
+            sb_version          : mavenVersionToFabric(project.sb_version),
+            jei_version         : project.jei_version
     ]
 
     inputs.properties replaceProperties
@@ -453,7 +378,7 @@ tasks.register('generateChangelog') {
             // Single commit log
             commitMessages = "git log -1 --pretty=%B".execute(null, project.projectDir).text.split('\n\n')
             // Split by two newlines for each commit
-            logger.info("Single commit, ran git log command: git log -1 --pretty=%B and got ${commitMessages}");
+            logger.info("Single commit, ran git log -1 --pretty=%B and got ${commitMessages}");
         }
 
         def generals = []
@@ -543,7 +468,7 @@ task curseforge(type: net.darkhax.curseforgegradle.TaskPublishCurseForge) {
     dependsOn 'generateChangelog'
 
     apiToken = System.getenv("CURSEFORGE_TOKEN")
-    def mainFile = upload(project.curseforge_id, file("${project.layout.buildDirectory.get()}/libs/${base.archivesName.get()}-${version}.jar"))
+    def mainFile = upload(project.curseforge_id, file("${project.layout.buildDirectory.get()}/libs/${base.archivesName.get()}-${project.jarFileVersion}.jar"))
     mainFile.changelogType = 'markdown'
     mainFile.changelog = { project.ext.changelog }
     mainFile.addModLoader('Fabric')
@@ -554,13 +479,11 @@ task curseforge(type: net.darkhax.curseforgegradle.TaskPublishCurseForge) {
 
     // Dependencies
     mainFile.addRequirement('fabric-api')
-    mainFile.addRequirement('sophisticated-core-unofficial-fabric-port')
-    mainFile.addEmbedded('forge-config-api-port')
-    mainFile.addEmbedded('porting-lib')
+    mainFile.addRequirement('forge-config-api-port')
+    mainFile.addRequirement('sophisticated-core-unofficial-fabric-continuation')
     mainFile.addOptional('jei')
-    mainFile.addOptional('emi')
     mainFile.addOptional('roughly-enough-items')
-    mainFile.addOptional('modern-keybinding-fabric')
+    mainFile.addOptional('jade')
     mainFile.addOptional('crafting-tweaks-fabric')
     onlyIf { !project.ext.changelog.isEmpty() }
 }
@@ -569,19 +492,17 @@ modrinth {
     token = System.getenv("MODRINTH_TOKEN")
     projectId = "${modrinth_project_id}"
     versionType = "${release_type}"
-    uploadFile = remapJar
-    gameVersions = "${release_versions}".split(',').collect {e -> e}
+    uploadFile = tasks.jar.archiveFile
+    gameVersions = "${release_versions}".split(',').collect { e -> e }
     loaders = ["fabric"]
     dependencies {
-        required.project "sophisticated-core-(unofficial-fabric-port)"
         required.project "fabric-api"
-        embedded.project "forge-config-api-port"
-        embedded.project "porting_lib"
+        required.project "forge-config-api-port"
+        required.project "sophisticated-core-unofficial-fabric-continuation"
         optional.project "jei"
-        optional.project "emi"
         optional.project "rei"
+        optional.project "jade"
         optional.project "crafting-tweaks"
-        optional.project "modernkeybinding"
     }
     changelog = provider {
         project.ext.changelog
