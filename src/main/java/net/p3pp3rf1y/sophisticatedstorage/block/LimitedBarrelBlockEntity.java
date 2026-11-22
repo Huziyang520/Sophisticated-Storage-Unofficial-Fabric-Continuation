@@ -1,8 +1,11 @@
 package net.p3pp3rf1y.sophisticatedstorage.block;
 
+import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.*;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -250,10 +253,9 @@ public class LimitedBarrelBlockEntity extends BarrelBlockEntity implements ICoun
 	}
 
 	@Override
-	public void loadSynchronizedData(CompoundTag tag, HolderLookup.Provider registries) {
-		super.loadSynchronizedData(tag, registries);
-		if (tag.contains(SLOT_COUNTS_TAG)) {
-			int[] countsArray = tag.getIntArray(SLOT_COUNTS_TAG);
+	public void loadSynchronizedData(ValueInput input) {
+		super.loadSynchronizedData(input);
+		input.getIntArray(SLOT_COUNTS_TAG).ifPresent(countsArray -> {
 			if (slotCounts.size() != countsArray.length) {
 				slotCounts.clear();
 				for (int i = 0; i < countsArray.length; i++) {
@@ -264,36 +266,39 @@ public class LimitedBarrelBlockEntity extends BarrelBlockEntity implements ICoun
 					slotCounts.set(i, countsArray[i]);
 				}
 			}
-		}
-		if (tag.contains(SLOT_FILL_LEVELS_TAG)) {
-			ListTag fillLevelsList = tag.getList(SLOT_FILL_LEVELS_TAG, Tag.TAG_FLOAT);
+		});
+		input.read(SLOT_FILL_LEVELS_TAG, Codec.FLOAT.listOf()).ifPresent(fillLevelsList -> {
 			if (slotFillLevels.size() != fillLevelsList.size()) {
 				slotFillLevels.clear();
 				for (int i = 0; i < fillLevelsList.size(); i++) {
-					slotFillLevels.add(i, fillLevelsList.getFloat(i));
+					slotFillLevels.add(i, fillLevelsList.get(i));
 				}
 			} else {
 				for (int i = 0; i < fillLevelsList.size(); i++) {
-					slotFillLevels.set(i, fillLevelsList.getFloat(i));
+					slotFillLevels.set(i, fillLevelsList.get(i));
 				}
 			}
-		}
-		showCounts = NBTHelper.getBoolean(tag, "showCounts").orElse(true);
-		showFillLevels = NBTHelper.getBoolean(tag, "showFillLevels").orElse(false);
+		});
+		showCounts = input.getBooleanOr("showCounts", true);
+		showFillLevels = input.getBooleanOr("showFillLevels", false);
+		CompoundTag tag = new CompoundTag();
+		input.read("slotColors", CompoundTag.CODEC).ifPresent(slotColorsTag -> tag.put("slotColors", slotColorsTag));
 		slotColors = NBTHelper.getMap(tag, "slotColors", Integer::valueOf, (tagName, t) -> Optional.of(DyeColor.byId(((IntTag) t).getAsInt()))).orElseGet(HashMap::new);
 	}
 
 	@Override
-	protected void saveSynchronizedData(CompoundTag tag) {
-		super.saveSynchronizedData(tag);
+	protected void saveSynchronizedData(ValueOutput output) {
+		super.saveSynchronizedData(output);
 		if (!showCounts) {
-			tag.putBoolean("showCounts", showCounts);
+			output.putBoolean("showCounts", false);
 		}
 		if (showFillLevels) {
-			tag.putBoolean("showFillLevels", showFillLevels);
+			output.putBoolean("showFillLevels", true);
 		}
 		if (!slotColors.isEmpty()) {
+			CompoundTag tag = new CompoundTag();
 			NBTHelper.putMap(tag, "slotColors", slotColors, String::valueOf, color -> IntTag.valueOf(color.getId()));
+			output.store("slotColors", CompoundTag.CODEC, tag.getCompoundOrEmpty("slotColors"));
 		}
 	}
 

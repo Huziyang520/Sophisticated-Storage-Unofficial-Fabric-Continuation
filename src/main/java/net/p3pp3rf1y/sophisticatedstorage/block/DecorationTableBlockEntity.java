@@ -15,6 +15,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.FastColor;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -317,70 +321,76 @@ public class DecorationTableBlockEntity extends BlockEntity {
 	@Override
 	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
 		CompoundTag tag = super.getUpdateTag(registries);
-		saveData(tag, registries);
+		TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
+		saveData(output, registries);
+		CompoundTag dataTag = output.buildResult();
+		for (String key : dataTag.keySet()) {
+			tag.put(key, dataTag.get(key));
+		}
 		return tag;
 	}
 
 	@Override
-	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-		super.loadAdditional(tag, registries);
-		decorativeBlocks.deserializeNBT(registries, tag.getCompound("decorativeBlocks"));
-		dyes.deserializeNBT(registries, tag.getCompound("dyes"));
-		storageBlock.deserializeNBT(registries, tag.getCompound("storageBlock"));
-		result = ItemStack.parse(registries, tag.getCompound("result")).orElse(ItemStack.EMPTY);
+	protected void loadAdditional(ValueInput input) {
+		super.loadAdditional(input);
+		HolderLookup.Provider registries = input.lookup();
+		input.read("decorativeBlocks", CompoundTag.CODEC).ifPresent(t -> decorativeBlocks.deserializeNBT(registries, t));
+		input.read("dyes", CompoundTag.CODEC).ifPresent(t -> dyes.deserializeNBT(registries, t));
+		input.read("storageBlock", CompoundTag.CODEC).ifPresent(t -> storageBlock.deserializeNBT(registries, t));
+		result = input.read("result", ItemStack.CODEC).orElse(ItemStack.EMPTY);
 		slotMaterialInheritance.clear();
-		ListTag inheritance = tag.getList("slotMaterialInheritance", Tag.TAG_COMPOUND);
-		for (int i = 0; i < inheritance.size(); i++) {
-			CompoundTag slotTag = inheritance.getCompound(i);
-			slotMaterialInheritance.put(slotTag.getInt("slot"), slotTag.getBoolean("value"));
-		}
-		remainingParts.clear();
-		ListTag remainingPartsTag = tag.getList("remainingParts", Tag.TAG_COMPOUND);
-		for (int i = 0; i < remainingPartsTag.size(); i++) {
-			CompoundTag partTag = remainingPartsTag.getCompound(i);
-			Identifier key = Identifier.tryParse(partTag.getString("key"));
-			if (key == null) {
-				continue;
+		input.read("slotMaterialInheritance", CompoundTag.CODEC.listOf()).ifPresent(inheritance -> {
+			for (CompoundTag slotTag : inheritance) {
+				slotMaterialInheritance.put(slotTag.getIntOr("slot", 0), slotTag.getBooleanOr("value", false));
 			}
-			remainingParts.put(key, partTag.getInt("value"));
-		}
+		});
+		remainingParts.clear();
+		input.read("remainingParts", CompoundTag.CODEC.listOf()).ifPresent(parts -> {
+			for (CompoundTag partTag : parts) {
+				Identifier key = Identifier.tryParse(partTag.getStringOr("key", ""));
+				if (key == null) {
+					continue;
+				}
+				remainingParts.put(key, partTag.getIntOr("value", 0));
+			}
+		});
 
-		mainColor = tag.getInt("mainColor");
-		accentColor = tag.getInt("accentColor");
+		mainColor = input.getIntOr("mainColor", 0);
+		accentColor = input.getIntOr("accentColor", 0);
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-		super.saveAdditional(tag, registries);
-		saveData(tag, registries);
+	protected void saveAdditional(ValueOutput output) {
+		super.saveAdditional(output);
+		saveData(output, level.registryAccess());
 	}
 
-	private void saveData(CompoundTag tag, HolderLookup.Provider registries) {
-		tag.put("decorativeBlocks", decorativeBlocks.serializeNBT(registries));
-		tag.put("dyes", dyes.serializeNBT(registries));
-		tag.put("storageBlock", storageBlock.serializeNBT(registries));
+	private void saveData(ValueOutput output, HolderLookup.Provider registries) {
+		output.store("decorativeBlocks", CompoundTag.CODEC, decorativeBlocks.serializeNBT(registries));
+		output.store("dyes", CompoundTag.CODEC, dyes.serializeNBT(registries));
+		output.store("storageBlock", CompoundTag.CODEC, storageBlock.serializeNBT(registries));
 		if (!result.isEmpty()) {
-			tag.put("result", result.save(registries));
+			output.store("result", ItemStack.CODEC, result);
 		}
-		ListTag inheritance = new ListTag();
+		List<CompoundTag> inheritance = new ArrayList<>();
 		slotMaterialInheritance.forEach((slot, value) -> {
 			CompoundTag slotTag = new CompoundTag();
 			slotTag.putInt("slot", slot);
 			slotTag.putBoolean("value", value);
 			inheritance.add(slotTag);
 		});
-		tag.put("slotMaterialInheritance", inheritance);
-		ListTag remainingPartsTag = new ListTag();
+		output.store("slotMaterialInheritance", CompoundTag.CODEC.listOf(), inheritance);
+		List<CompoundTag> remainingPartsTags = new ArrayList<>();
 		remainingParts.forEach((key, value) -> {
 			CompoundTag partTag = new CompoundTag();
 			partTag.putString("key", key.toString());
 			partTag.putInt("value", value);
-			remainingPartsTag.add(partTag);
+			remainingPartsTags.add(partTag);
 		});
-		tag.put("remainingParts", remainingPartsTag);
+		output.store("remainingParts", CompoundTag.CODEC.listOf(), remainingPartsTags);
 
-		tag.putInt("mainColor", mainColor);
-		tag.putInt("accentColor", accentColor);
+		output.putInt("mainColor", mainColor);
+		output.putInt("accentColor", accentColor);
 	}
 
 	public void consumeIngredientsOnCraft() {

@@ -8,6 +8,11 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -181,42 +186,38 @@ public abstract class StorageBlockEntity extends BlockEntity implements IControl
 	}
 
 	@Override
-	public void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-		super.saveAdditional(tag, registries);
-		saveStorageWrapper(tag);
-		saveSynchronizedData(tag);
-		saveControllerPos(tag);
+	protected void saveAdditional(ValueOutput output) {
+		super.saveAdditional(output);
+		output.store(STORAGE_WRAPPER_TAG, CompoundTag.CODEC, storageWrapper.save(new CompoundTag()));
+		saveSynchronizedData(output);
+		getControllerPos().ifPresent(p -> output.putLong(CONTROLLER_POS_TAG, p.asLong()));
 		if (isLinkedToController) {
-			tag.putBoolean("isLinkedToController", isLinkedToController);
+			output.putBoolean("isLinkedToController", true);
 		}
-	}
-
-	private void saveStorageWrapper(CompoundTag tag) {
-		tag.put(STORAGE_WRAPPER_TAG, storageWrapper.save(new CompoundTag()));
 	}
 
 	private void saveStorageWrapperClientData(CompoundTag tag) {
 		tag.put(STORAGE_WRAPPER_TAG, storageWrapper.saveData(new CompoundTag()));
 	}
 
-	protected void saveSynchronizedData(CompoundTag tag) {
+	protected void saveSynchronizedData(ValueOutput output) {
 		if (displayName != null) {
-			tag.putString("displayName", Component.Serializer.toJson(displayName, level.registryAccess()));
+			output.store("displayName", ComponentSerialization.CODEC, displayName);
 		}
 		if (updateBlockRender) {
-			tag.putBoolean("updateBlockRender", true);
+			output.putBoolean("updateBlockRender", true);
 		}
 		if (locked) {
-			tag.putBoolean("locked", locked);
+			output.putBoolean("locked", true);
 		}
 		if (!showLock) {
-			tag.putBoolean("showLock", showLock);
+			output.putBoolean("showLock", false);
 		}
 		if (!showTier) {
-			tag.putBoolean("showTier", showTier);
+			output.putBoolean("showTier", false);
 		}
 		if (showUpgrades) {
-			tag.putBoolean("showUpgrades", showUpgrades);
+			output.putBoolean("showUpgrades", true);
 		}
 	}
 
@@ -251,21 +252,17 @@ public abstract class StorageBlockEntity extends BlockEntity implements IControl
 	}
 
 	@Override
-	public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-		super.loadAdditional(tag, registries);
-		loadStorageWrapper(tag, registries);
-		loadSynchronizedData(tag, registries);
+	protected void loadAdditional(ValueInput input) {
+		super.loadAdditional(input);
+		input.read(STORAGE_WRAPPER_TAG, CompoundTag.CODEC).ifPresent(storageWrapper::load);
+		loadSynchronizedData(input);
 
 		// Had to add a separate tag to distinguish between a normal load and an update packet
-		if (!tag.contains("updateTag")) {
-			loadControllerPos(tag);
+		if (!input.getBooleanOr("updateTag", false)) {
+			input.getLong(CONTROLLER_POS_TAG).ifPresent(value -> setControllerPos(BlockPos.of(value)));
 
-			isLinkedToController = NBTHelper.getBoolean(tag, "isLinkedToController").orElse(false);
+			isLinkedToController = input.getBooleanOr("isLinkedToController", false);
 		}
-	}
-
-	private void loadStorageWrapper(CompoundTag tag, HolderLookup.Provider registries) {
-		NBTHelper.getCompound(tag, STORAGE_WRAPPER_TAG).ifPresent(storageWrapper::load);
 	}
 
 	@Override
@@ -275,14 +272,14 @@ public abstract class StorageBlockEntity extends BlockEntity implements IControl
 		registerWithControllerOnLoad();
 	}
 
-	public void loadSynchronizedData(CompoundTag tag, HolderLookup.Provider registries) {
-		displayName = NBTHelper.getComponent(tag, "displayName", registries).orElse(null);
-		locked = NBTHelper.getBoolean(tag, "locked").orElse(false);
-		showLock = NBTHelper.getBoolean(tag, "showLock").orElse(true);
-		showTier = NBTHelper.getBoolean(tag, "showTier").orElse(true);
-		showUpgrades = NBTHelper.getBoolean(tag, "showUpgrades").orElse(false);
+	public void loadSynchronizedData(ValueInput input) {
+		displayName = input.read("displayName", ComponentSerialization.CODEC).orElse(null);
+		locked = input.getBooleanOr("locked", false);
+		showLock = input.getBooleanOr("showLock", true);
+		showTier = input.getBooleanOr("showTier", true);
+		showUpgrades = input.getBooleanOr("showUpgrades", false);
 		if (level != null && level.isClientSide) {
-			if (tag.getBoolean("updateBlockRender")) {
+			if (input.getBooleanOr("updateBlockRender", false)) {
 				WorldHelper.notifyBlockUpdate(this);
 			}
 		} else {
@@ -333,7 +330,10 @@ public abstract class StorageBlockEntity extends BlockEntity implements IControl
 		// Had to add a separate tag to distinguish between a normal load and an update packet
 		tag.putBoolean("updateTag", true);
 		saveStorageWrapperClientData(tag);
-		saveSynchronizedData(tag);
+		TagValueOutput syncOutput = TagValueOutput.createWithoutContext(ProblemReporter.DISCARDING);
+		saveSynchronizedData(syncOutput);
+		CompoundTag syncTag = syncOutput.buildResult();
+		syncTag.keySet().forEach(key -> tag.put(key, syncTag.get(key)));
 		return tag;
 	}
 

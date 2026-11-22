@@ -5,6 +5,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -335,16 +337,16 @@ public class ChestBlockEntity extends WoodStorageBlockEntity {
 	}
 
 	@Override
-	public void loadSynchronizedData(CompoundTag tag, HolderLookup.Provider registries) {
-		super.loadSynchronizedData(tag, registries);
-		doubleMainPos = NBTHelper.getLong(tag, DOUBLE_CHEST_MAIN_POS_TAG).map(BlockPos::of).orElse(null);
+	public void loadSynchronizedData(ValueInput input) {
+		super.loadSynchronizedData(input);
+		doubleMainPos = input.getLong(DOUBLE_CHEST_MAIN_POS_TAG).map(BlockPos::of).orElse(null);
 	}
 
 	@Override
-	protected void saveSynchronizedData(CompoundTag tag) {
-		super.saveSynchronizedData(tag);
+	protected void saveSynchronizedData(ValueOutput output) {
+		super.saveSynchronizedData(output);
 		if (doubleMainPos != null) {
-			tag.putLong(DOUBLE_CHEST_MAIN_POS_TAG, doubleMainPos.asLong());
+			output.putLong(DOUBLE_CHEST_MAIN_POS_TAG, doubleMainPos.asLong());
 		}
 	}
 
@@ -417,8 +419,8 @@ public class ChestBlockEntity extends WoodStorageBlockEntity {
 	}
 
 	@Override
-	public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-		super.loadAdditional(tag, registries);
+	protected void loadAdditional(ValueInput input) {
+		super.loadAdditional(input);
 		if (!isBeingUpgraded() && getBlockState().getValue(ChestBlock.TYPE) == ChestType.SINGLE) {
 			if (getBlockState().getBlock() instanceof ChestBlock chestBlock
 					&& getStorageWrapper().getInventoryHandler().getSlotCount() > chestBlock.getNumberOfInventorySlots()) {

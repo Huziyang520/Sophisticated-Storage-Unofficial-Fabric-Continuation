@@ -3,6 +3,8 @@ package net.p3pp3rf1y.sophisticatedstorage.block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -106,14 +108,18 @@ public class BarrelBlockEntity extends WoodStorageBlockEntity implements IMateri
 	}
 
 	@Override
-	protected void saveSynchronizedData(CompoundTag tag) {
-		super.saveSynchronizedData(tag);
+	protected void saveSynchronizedData(ValueOutput output) {
+		super.saveSynchronizedData(output);
+		CompoundTag tag = new CompoundTag();
 		NBTHelper.putMap(tag, MATERIALS_TAG, materials, BarrelMaterial::getSerializedName, resourceLocation -> StringTag.valueOf(resourceLocation.toString()));
+		output.store(MATERIALS_TAG, CompoundTag.CODEC, tag.getCompoundOrEmpty(MATERIALS_TAG));
 	}
 
 	@Override
-	public void loadSynchronizedData(CompoundTag tag, HolderLookup.Provider registries) {
-		super.loadSynchronizedData(tag, registries);
+	public void loadSynchronizedData(ValueInput input) {
+		super.loadSynchronizedData(input);
+		CompoundTag tag = new CompoundTag();
+		input.read(MATERIALS_TAG, CompoundTag.CODEC).ifPresent(materialsTag -> tag.put(MATERIALS_TAG, materialsTag));
 		materials = NBTHelper.getMap(tag, MATERIALS_TAG, BarrelMaterial::fromName, (bm, t) -> Optional.of(Identifier.parse(t.getAsString()))).orElse(Map.of());
 	}
 

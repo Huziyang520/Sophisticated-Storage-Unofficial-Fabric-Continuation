@@ -7,6 +7,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,12 +32,12 @@ public abstract class WoodStorageBlockEntity extends StorageBlockEntity {
 	}
 
 	@Override
-	protected void saveSynchronizedData(CompoundTag tag) {
-		super.saveSynchronizedData(tag);
+	protected void saveSynchronizedData(ValueOutput output) {
+		super.saveSynchronizedData(output);
 		if (woodType != null) {
-			tag.putString("woodType", woodType.name());
+			output.putString("woodType", woodType.name());
 		}
-		tag.putBoolean(PACKED_TAG, packed);
+		output.putBoolean(PACKED_TAG, packed);
 	}
 
 	public CompoundTag getStorageContentsTag() {
@@ -45,11 +47,11 @@ public abstract class WoodStorageBlockEntity extends StorageBlockEntity {
 	}
 
 	@Override
-	public void loadSynchronizedData(CompoundTag tag, HolderLookup.Provider registries) {
-		super.loadSynchronizedData(tag, registries);
-		woodType = NBTHelper.getString(tag, "woodType").flatMap(woodTypeName -> WoodType.values().filter(wt -> wt.name().equals(woodTypeName)).findFirst())
+	public void loadSynchronizedData(ValueInput input) {
+		super.loadSynchronizedData(input);
+		woodType = input.getString("woodType").flatMap(woodTypeName -> WoodType.values().filter(wt -> wt.name().equals(woodTypeName)).findFirst())
 				.orElse(getStorageWrapper().hasMainColor() && getStorageWrapper().hasAccentColor() ? null : WoodType.ACACIA);
-		packed = tag.getBoolean(PACKED_TAG);
+		packed = input.getBooleanOr(PACKED_TAG, false);
 	}
 
 	public Optional<WoodType> getWoodType() {

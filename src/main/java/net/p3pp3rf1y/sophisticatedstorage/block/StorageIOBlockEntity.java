@@ -8,6 +8,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -138,19 +140,19 @@ public class StorageIOBlockEntity extends BlockEntity implements IControllerBoun
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-		super.saveAdditional(tag, registries);
-		saveControllerPos(tag);
+	protected void saveAdditional(ValueOutput output) {
+		super.saveAdditional(output);
+		getControllerPos().ifPresent(controllerPos -> output.putLong(CONTROLLER_POS_TAG, controllerPos.asLong()));
 		if (isLinkedToController) {
-			tag.putBoolean("isLinkedToController", isLinkedToController);
+			output.putBoolean("isLinkedToController", true);
 		}
 	}
 
 	@Override
-	public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-		super.loadAdditional(tag, registries);
-		loadControllerPos(tag);
-		isLinkedToController = NBTHelper.getBoolean(tag, "isLinkedToController").orElse(false);
+	protected void loadAdditional(ValueInput input) {
+		super.loadAdditional(input);
+		input.getLong(CONTROLLER_POS_TAG).ifPresent(value -> setControllerPos(BlockPos.of(value)));
+		isLinkedToController = input.getBooleanOr("isLinkedToController", false);
 	}
 
 	protected void invalidateItemHandlerCache() {
