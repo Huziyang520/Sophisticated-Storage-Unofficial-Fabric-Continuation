@@ -1,25 +1,44 @@
 package net.p3pp3rf1y.sophisticatedstorage.block;
 
-import net.minecraft.core.HolderLookup;
+import com.mojang.serialization.Codec;
+import net.minecraft.SharedConstants;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.level.storage.SavedDataStorage;
 import net.p3pp3rf1y.sophisticatedcore.SophisticatedCore;
 import net.p3pp3rf1y.sophisticatedstorage.SophisticatedStorage;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
 public class ItemContentsStorage extends SavedData {
-	private static final String SAVED_DATA_NAME = SophisticatedStorage.MOD_ID;
+	/**
+	 * 26.3 persists saved data through a codec instead of {@code save}/{@code load}.
+	 * The tag layout stays identical so the legacy file can be read straight into the codec.
+	 */
+	private static final Codec<ItemContentsStorage> CODEC = CompoundTag.CODEC.xmap(
+			ItemContentsStorage::load,
+			ItemContentsStorage::save);
+
+	private static final SavedDataType<ItemContentsStorage> TYPE = new SavedDataType<>(
+			SophisticatedStorage.getRL("item_contents"),
+			ItemContentsStorage::new,
+			CODEC,
+			DataFixTypes.LEVEL);
 
 	private final Map<UUID, CompoundTag> storageContents = new HashMap<>();
 	private static final ItemContentsStorage clientStorageCopy = new ItemContentsStorage();
@@ -33,14 +52,47 @@ public class ItemContentsStorage extends SavedData {
 			if (server != null) {
 				ServerLevel overworld = server.getLevel(Level.OVERWORLD);
 				//noinspection ConstantConditions - by this time overworld is loaded
-				DimensionDataStorage storage = overworld.getDataStorage();
-				return storage.computeIfAbsent(new Factory<>(ItemContentsStorage::new, ItemContentsStorage::load, null), SAVED_DATA_NAME);
+				SavedDataStorage storage = overworld.getDataStorage();
+				ItemContentsStorage cached = storage.get(TYPE);
+				if (cached != null) {
+					return cached;
+				}
+				ItemContentsStorage migrated = readLegacyStorage(storage, server);
+				if (migrated != null) {
+					storage.set(TYPE, migrated);
+					return migrated;
+				}
+				return storage.computeIfAbsent(TYPE);
 			}
 		}
 		return clientStorageCopy;
 	}
 
-	public static ItemContentsStorage load(CompoundTag nbt, HolderLookup.Provider registries) {
+	/**
+	 * The 1.21.1 build stored this map at {@code data/sophisticatedstorage.dat}; keeping the contents
+	 * means reading that file once and publishing it under the new id.
+	 */
+	private static ItemContentsStorage readLegacyStorage(SavedDataStorage storage, MinecraftServer server) {
+		Path dataDir = server.getWorldPath(LevelResource.DATA);
+		Path currentFile = dataDir.resolve(SophisticatedStorage.MOD_ID).resolve("item_contents.dat");
+		Path legacyFile = dataDir.resolve(SophisticatedStorage.MOD_ID + ".dat");
+		if (Files.exists(currentFile) || !Files.exists(legacyFile)) {
+			return null;
+		}
+		try {
+			CompoundTag root = storage.readTagFromDisk(legacyFile, DataFixTypes.LEVEL,
+					SharedConstants.getCurrentVersion().dataVersion().version());
+			CompoundTag payload = root.getCompoundOrEmpty("data");
+			CompoundTag source = payload.isEmpty() ? root : payload;
+			return CODEC.parse(NbtOps.INSTANCE, source).resultOrPartial(
+					error -> SophisticatedStorage.LOGGER.error("Failed to migrate storage contents: {}", error)).orElse(null);
+		} catch (Exception e) {
+			SophisticatedStorage.LOGGER.error("Failed to migrate storage contents", e);
+			return null;
+		}
+	}
+
+	private static ItemContentsStorage load(CompoundTag nbt) {
 		ItemContentsStorage storage = new ItemContentsStorage();
 		readStorageContents(nbt, storage);
 		return storage;
@@ -56,10 +108,9 @@ public class ItemContentsStorage extends SavedData {
 		}
 	}
 
-	@Override
-	public CompoundTag save(CompoundTag compound, HolderLookup.Provider registries) {
+	private static CompoundTag save(ItemContentsStorage storage) {
 		CompoundTag ret = new CompoundTag();
-		writeStorageContents(ret);
+		storage.writeStorageContents(ret);
 		return ret;
 	}
 
