@@ -86,14 +86,15 @@ public class TierUpgradeRecipesMaker {
 						continue;
 					}
 					Ingredient ingredient = optionalIngredient.get();
+					int inventorySlot = isShapedRecipe ? toCraftingInventorySlot(slot, ((ShapedRecipe) recipe).getWidth()) : slot;
 					List<ItemStack> ingredientItems = ingredient.items().map(holder -> new ItemStack(holder.value())).toList();
 					if (ingredientItems.size() == 1 && storageItem.getItem() == ingredientItems.getFirst().getItem()) {
 						ingredientsCopy.add(Ingredient.of(storageItem.getItem()));
-						craftinginventory.setItem(slot, storageItem.copy());
+						craftinginventory.setItem(inventorySlot, storageItem.copy());
 					} else {
 						ingredientsCopy.add(ingredient);
 						if (!ingredient.isEmpty() && !ingredientItems.isEmpty()) {
-							craftinginventory.setItem(slot, ingredientItems.getFirst());
+							craftinginventory.setItem(inventorySlot, ingredientItems.getFirst());
 						}
 					}
 				}
@@ -133,6 +134,10 @@ public class TierUpgradeRecipesMaker {
 			}
 		}
 		return fullIngredients;
+	}
+
+	private static int toCraftingInventorySlot(int patternSlot, int width) {
+		return (patternSlot / width) * 3 + patternSlot % width;
 	}
 
 	private static List<ItemStack> getDoubleChestItems(CraftingRecipe recipe) {
