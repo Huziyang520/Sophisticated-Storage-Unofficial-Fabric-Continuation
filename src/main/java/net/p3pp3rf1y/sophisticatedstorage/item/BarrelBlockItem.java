@@ -3,12 +3,14 @@ package net.p3pp3rf1y.sophisticatedstorage.item;
 import com.mojang.serialization.Codec;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.p3pp3rf1y.sophisticatedcore.extensions.component.SophisticatedDataComponentHolder;
+import net.p3pp3rf1y.sophisticatedcore.platform.RegistryRegistrationContext;
 import net.p3pp3rf1y.sophisticatedstorage.block.BarrelMaterial;
 import net.p3pp3rf1y.sophisticatedstorage.block.ITintableBlockItem;
 import net.p3pp3rf1y.sophisticatedstorage.client.gui.StorageTranslationHelper;
@@ -19,7 +21,7 @@ import java.util.Map;
 
 public class BarrelBlockItem extends WoodStorageBlockItem {
 	public BarrelBlockItem(Block block) {
-		this(block, new Properties());
+		this(block, RegistryRegistrationContext.itemProperties());
 	}
 
 	public BarrelBlockItem(Block block, Properties properties) {
@@ -30,8 +32,7 @@ public class BarrelBlockItem extends WoodStorageBlockItem {
 			Codec.simpleMap(BarrelMaterial.CODEC, Identifier.CODEC, StringRepresentable.keys(BarrelMaterial.values())).codec();
 
 	public static final StreamCodec<FriendlyByteBuf, Map<BarrelMaterial, Identifier>> MATERIALS_STREAM_CODEC =
-			StreamCodec.of((buf, map) -> buf.writeMap(map, BarrelMaterial.STREAM_CODEC, Identifier.STREAM_CODEC),
-					buf -> buf.readMap(BarrelMaterial.STREAM_CODEC, Identifier.STREAM_CODEC));
+			ByteBufCodecs.map(size -> new EnumMap<>(BarrelMaterial.class), BarrelMaterial.STREAM_CODEC, Identifier.STREAM_CODEC);
 
 	public static void toggleFlatTop(ItemStack stack) {
 		boolean flatTop = isFlatTop(stack);

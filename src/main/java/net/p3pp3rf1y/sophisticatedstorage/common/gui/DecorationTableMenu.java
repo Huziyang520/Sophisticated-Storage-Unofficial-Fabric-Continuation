@@ -11,7 +11,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.data.AtlasIds;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.ISyncedContainer;
@@ -150,11 +150,11 @@ public class DecorationTableMenu extends AbstractContainerMenu implements ISynce
 		x += 44;
 
 		ItemStackHandler dyes = blockEntity.getDyes();
-		addSlot(new SlotItemHandler(dyes, 0, x, yOffset).sophisticatedCore_setBackground(InventoryMenu.BLOCK_ATLAS, EMPTY_RED_DYE_SLOT_BACKGROUND));
+		addSlot(new SlotItemHandler(dyes, 0, x, yOffset).sophisticatedCore_setBackground(AtlasIds.BLOCKS, EMPTY_RED_DYE_SLOT_BACKGROUND));
 		x += 18;
-		addSlot(new SlotItemHandler(dyes, 1, x, yOffset).sophisticatedCore_setBackground(InventoryMenu.BLOCK_ATLAS, EMPTY_GREEN_DYE_SLOT_BACKGROUND));
+		addSlot(new SlotItemHandler(dyes, 1, x, yOffset).sophisticatedCore_setBackground(AtlasIds.BLOCKS, EMPTY_GREEN_DYE_SLOT_BACKGROUND));
 		x += 18;
-		addSlot(new SlotItemHandler(dyes, 2, x, yOffset).sophisticatedCore_setBackground(InventoryMenu.BLOCK_ATLAS, EMPTY_BLUE_DYE_SLOT_BACKGROUND));
+		addSlot(new SlotItemHandler(dyes, 2, x, yOffset).sophisticatedCore_setBackground(AtlasIds.BLOCKS, EMPTY_BLUE_DYE_SLOT_BACKGROUND));
 		dyeSlotRange = new SlotRange(decorationSlotRange.firstSlot() + decorationSlotRange.numberOfSlots(), dyes.getSlotCount());
 
 		return y;
@@ -169,7 +169,7 @@ public class DecorationTableMenu extends AbstractContainerMenu implements ISynce
 					slotChangedListener.run();
 				}
 			}
-		}.sophisticatedCore_setBackground(InventoryMenu.BLOCK_ATLAS, EMPTY_MATERIAL_SLOT_BACKGROUND));
+		}.sophisticatedCore_setBackground(AtlasIds.BLOCKS, EMPTY_MATERIAL_SLOT_BACKGROUND));
 		y += 18;
 		y += yPadding;
 		return y;
@@ -297,7 +297,7 @@ public class DecorationTableMenu extends AbstractContainerMenu implements ISynce
 	}
 
 	protected void sendToServer(Consumer<CompoundTag> addData) {
-		if (blockEntity.getLevel() == null || !blockEntity.getLevel().isClientSide) {
+		if (blockEntity.getLevel() == null || !blockEntity.getLevel().isClientSide()) {
 			return;
 		}
 
@@ -316,13 +316,13 @@ public class DecorationTableMenu extends AbstractContainerMenu implements ISynce
 
 	@Override
 	public void handlePacket(CompoundTag data) {
-		String action = data.getString("action");
+		String action = data.getStringOr("action", "");
 		if (action.equals(SET_INHERITANCE_ACTION)) {
-			setSlotMaterialInheritance(data.getInt("slot"), data.getBoolean("inheritance"));
+			setSlotMaterialInheritance(data.getIntOr("slot", 0), data.getBooleanOr("inheritance", false));
 		} else if (data.contains("mainColor")) {
-			setMainColor(data.getInt("mainColor"));
+			setMainColor(data.getIntOr("mainColor", 0));
 		} else if (data.contains("accentColor")) {
-			setAccentColor(data.getInt("accentColor"));
+			setAccentColor(data.getIntOr("accentColor", 0));
 		}
 	}
 

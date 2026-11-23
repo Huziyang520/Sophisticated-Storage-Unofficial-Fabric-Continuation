@@ -1,6 +1,6 @@
 package net.p3pp3rf1y.sophisticatedstorage;
 
-import fuzs.forgeconfigapiport.fabric.api.neoforge.v4.NeoForgeModConfigEvents;
+import fuzs.forgeconfigapiport.fabric.api.v5.ModConfigEvents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
@@ -166,8 +166,8 @@ public class Config {
 		public final MaxUgradesPerStorageConfig maxUpgradesPerStorage;
 
 		public void initListeners() {
-			NeoForgeModConfigEvents.reloading(SophisticatedStorage.MOD_ID).register(this::onConfigReload);
-			NeoForgeModConfigEvents.loading(SophisticatedStorage.MOD_ID).register(this::onConfigLoad);
+			ModConfigEvents.reloading(SophisticatedStorage.MOD_ID).register(this::onConfigReload);
+			ModConfigEvents.loading(SophisticatedStorage.MOD_ID).register(this::onConfigLoad);
 		}
 
 		public void onConfigLoad(ModConfig config) {

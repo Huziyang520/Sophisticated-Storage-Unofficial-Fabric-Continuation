@@ -69,3 +69,5 @@ accessible field net/minecraft/world/entity/player/Inventory items Lnet/minecraf
 mutable field net/minecraft/world/entity/player/Inventory items Lnet/minecraft/core/NonNullList;
 accessible field net/minecraft/world/entity/player/Inventory selected I
 mutable field net/minecraft/world/entity/player/Inventory selected I
+
+accessible method net/minecraft/core/cauldron/CauldronInteraction$Dispatcher put (Lnet/minecraft/world/item/Item;Lnet/minecraft/core/cauldron/CauldronInteraction;)V

@@ -67,8 +67,9 @@ public class StorageTierUpgradeRecipe extends ShapedRecipe implements IWrapperRe
 	}
 
 	@Override
-	public RecipeSerializer<?> getSerializer() {
-		return ModBlocks.STORAGE_TIER_UPGRADE_RECIPE_SERIALIZER.get();
+	@SuppressWarnings("unchecked")
+	public RecipeSerializer<ShapedRecipe> getSerializer() {
+		return (RecipeSerializer<ShapedRecipe>) ModBlocks.STORAGE_TIER_UPGRADE_RECIPE_SERIALIZER.get();
 	}
 
 	public static RecipeSerializer<StorageTierUpgradeRecipe> createSerializer() {

@@ -1,34 +1,24 @@
 
 package net.p3pp3rf1y.sophisticatedstorage.client.gui;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
-import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.model.ItemTransform;
-import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.Tuple;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec2;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.controls.*;
@@ -45,6 +35,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
+import java.util.stream.StreamSupport;
 
 public class DecorationTableScreen extends AbstractContainerScreen<DecorationTableMenu> {
 	public static final Identifier GUI_BACKGROUND = SophisticatedStorage.getRL("textures/gui/decoration_table.png");
@@ -90,9 +81,7 @@ public class DecorationTableScreen extends AbstractContainerScreen<DecorationTab
 	private final List<Component> resultPartsNeededTooltip = new ArrayList<>();
 
 	public DecorationTableScreen(DecorationTableMenu menu, Inventory playerInventory, Component title) {
-		super(menu, playerInventory, title);
-		imageWidth = 250;
-		imageHeight = 226;
+		super(menu, playerInventory, title, 250, 226);
 		inventoryLabelX = 45;
 		getMenu().setSlotChangedListener(this::updatePreviewStacks);
 	}
@@ -182,8 +171,8 @@ public class DecorationTableScreen extends AbstractContainerScreen<DecorationTab
 					updatePreviewStacks();
 				}, () -> getMenu().isSlotMaterialInherited(slotIndex)) {
 			@Override
-			public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
-				super.render(guiGraphics, mouseX, mouseY, partialTicks);
+			protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+				super.extractWidgetRenderState(guiGraphics, mouseX, mouseY, partialTicks);
 				if (isMouseOver(mouseX, mouseY)) {
 					Vec2 rotations = SLOT_PREVIEW_ROTATIONS.get(slotIndex);
 					if (rotations != null) {
@@ -195,41 +184,26 @@ public class DecorationTableScreen extends AbstractContainerScreen<DecorationTab
 	}
 
 	@Override
-	protected void renderBg(GuiGraphics guiGraphics, float v, int i, int i1) {
-		guiGraphics.blit(GUI_BACKGROUND, leftPos, topPos, 0, 0, this.imageWidth, this.imageHeight);
+	public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, GUI_BACKGROUND, leftPos, topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 
 		renderDyeSlotsOverlays(guiGraphics);
-
-		if (colorPicker != null) {
-			PoseStack pose = guiGraphics.pose();
-			pose.pushPose();
-			pose.translate(0, 0, 500);
-			colorPicker.renderBg(guiGraphics, minecraft, i, i1);
-			pose.popPose();
-		}
 	}
 
-	private void renderDyeSlotsOverlays(GuiGraphics guiGraphics) {
-		PoseStack pose = guiGraphics.pose();
-		pose.pushPose();
-		pose.translate(leftPos, topPos, 0);
+	private void renderDyeSlotsOverlays(GuiGraphicsExtractor guiGraphics) {
+		guiGraphics.pose().pushMatrix();
+		guiGraphics.pose().translate(leftPos, topPos);
 		Slot redSlot = getMenu().getSlot(getMenu().getDyeSlotRange().firstSlot());
 		renderSlotOverlay(guiGraphics, redSlot, 0x33_FF0000);
 		Slot greenSlot = getMenu().getSlot(getMenu().getDyeSlotRange().firstSlot() + 1);
 		renderSlotOverlay(guiGraphics, greenSlot, 0x33_00FF00);
 		Slot blueSlot = getMenu().getSlot(getMenu().getDyeSlotRange().firstSlot() + 2);
 		renderSlotOverlay(guiGraphics, blueSlot, 0x33_0000FF);
-		pose.popPose();
+		guiGraphics.pose().popMatrix();
 	}
 
-	private void renderSlotOverlay(GuiGraphics guiGraphics, Slot slot, int slotColor) {
-		RenderSystem.enableBlend();
-		RenderSystem.disableDepthTest();
-		RenderSystem.colorMask(true, true, true, false);
-		guiGraphics.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0, slotColor);
-		RenderSystem.colorMask(true, true, true, true);
-		RenderSystem.enableDepthTest();
-		RenderSystem.disableBlend();
+	private void renderSlotOverlay(GuiGraphicsExtractor guiGraphics, Slot slot, int slotColor) {
+		guiGraphics.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, slotColor);
 	}
 
 	private void addPartHint(int slotIndex, TextureBlitData texture, String barrelPart) {
@@ -238,51 +212,29 @@ public class DecorationTableScreen extends AbstractContainerScreen<DecorationTab
 	}
 
 	@Override
-	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
 		updatePreviewRotation(mouseX, mouseY);
-		super.render(guiGraphics, mouseX, mouseY, partialTick);
+		super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
 
 		if (colorPicker != null) {
-			renderTransparentBackground(guiGraphics);
-			RenderSystem.disableBlend();
-			PoseStack pose = guiGraphics.pose();
-			pose.pushPose();
-			pose.translate(0, 0, 500);
-			colorPicker.render(guiGraphics, mouseX, mouseY, partialTick);
+			extractTransparentBackground(guiGraphics);
+			guiGraphics.nextStratum();
+			colorPicker.renderBg(guiGraphics, minecraft, mouseX, mouseY);
+			colorPicker.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
 			colorPicker.renderTooltip(this, guiGraphics, mouseX, mouseY);
-			pose.popPose();
-		} else {
-			this.renderTooltip(guiGraphics, mouseX, mouseY);
 		}
 	}
 
-	// TODO: there is no equivalent in fabric for that
-	/*@Override
-	protected void renderSlotContents(GuiGraphics guiGraphics, ItemStack itemstack, Slot slot, @org.jetbrains.annotations.Nullable String countString) {
-		if (colorPicker != null) {
-			return;
-		}
-
-		super.renderSlotContents(guiGraphics, itemstack, slot, countString);
-	}*/
-
 	@Override
-	public void renderSlot(GuiGraphics guiGraphics, Slot slot) {
+	public void extractSlot(GuiGraphicsExtractor guiGraphics, Slot slot, int mouseX, int mouseY) {
 		if (slot.getItem().isEmpty() && getMenu().isSlotMaterialInherited(slot.index)) {
 			ItemStack inheritedItem = getMenu().getInheritedItem(slot.index);
 			if (!inheritedItem.isEmpty()) {
-				guiGraphics.renderItem(inheritedItem, slot.x, slot.y, slot.x + slot.y * this.imageWidth);
-				PoseStack pose = guiGraphics.pose();
-				pose.pushPose();
-				RenderSystem.enableBlend();
-				RenderSystem.disableDepthTest();
-				guiGraphics.blit(GuiHelper.GUI_CONTROLS, slot.x, slot.y, 77, 0, 16, 16);
-				RenderSystem.enableDepthTest();
-				RenderSystem.disableBlend();
-				pose.popPose();
+				guiGraphics.item(inheritedItem, slot.x, slot.y);
+				guiGraphics.blit(RenderPipelines.GUI_TEXTURED, GuiHelper.GUI_CONTROLS, slot.x, slot.y, 77, 0, 16, 16, 256, 256);
 			}
 		}
-		super.renderSlot(guiGraphics, slot);
+		super.extractSlot(guiGraphics, slot, mouseX, mouseY);
 	}
 
 	@Override
@@ -307,21 +259,21 @@ public class DecorationTableScreen extends AbstractContainerScreen<DecorationTab
 	}
 
 	private static void addPartCountInfo(Map<Identifier, Integer> partCounts, List<Component> tooltip, Function<Identifier, ChatFormatting> getPartFormatting) {
-		Map<ItemStack, Tuple<Identifier, Integer>> itemCounts = new LinkedHashMap<>();
+		Map<ItemStack, Map.Entry<Identifier, Integer>> itemCounts = new LinkedHashMap<>();
 		partCounts.forEach((part, count) -> {
 			if (BuiltInRegistries.ITEM.containsKey(part)) {
-				Item item = BuiltInRegistries.ITEM.get(part);
-				itemCounts.put(new ItemStack(item), new Tuple<>(part, count));
+				Item item = BuiltInRegistries.ITEM.getValue(part);
+				itemCounts.put(new ItemStack(item), Map.entry(part, count));
 			} else {
-				BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, part))
-						.flatMap(set -> set.stream().findFirst()).ifPresent(dye -> itemCounts.put(new ItemStack(dye), new Tuple<>(part, count)));
+				StreamSupport.stream(BuiltInRegistries.ITEM.getTagOrEmpty(TagKey.create(Registries.ITEM, part)).spliterator(), false)
+						.findFirst().ifPresent(dye -> itemCounts.put(new ItemStack(dye.value()), Map.entry(part, count)));
 			}
 		});
 
 		itemCounts.entrySet().stream().sorted(Comparator.comparing(entry -> entry.getKey().getHoverName().getString())).forEach(entry -> {
 			ItemStack itemStack = entry.getKey();
-			Identifier location = entry.getValue().getA();
-			int count = entry.getValue().getB();
+			Identifier location = entry.getValue().getKey();
+			int count = entry.getValue().getValue();
 			MutableComponent partCountText = Component.literal(count + "/" + DecorationHelper.BLOCK_TOTAL_PARTS + " (" + String.format("%.0f%%", (float) count / DecorationHelper.BLOCK_TOTAL_PARTS * 100) + ") of ");
 			tooltip.add(partCountText.append(itemStack.getHoverName()).withStyle(getPartFormatting.apply(location)));
 		});
@@ -362,13 +314,13 @@ public class DecorationTableScreen extends AbstractContainerScreen<DecorationTab
 	}
 
 	@Override
-	public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+	public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
 		if (colorPicker != null) {
-			return colorPicker.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+			return colorPicker.mouseDragged(event, dragX, dragY);
 		}
 
 		for (GuiEventListener child : children()) {
-			if (child.isMouseOver(mouseX, mouseY) && child.mouseDragged(mouseX, mouseY, button, dragX, dragY)) {
+			if (child.isMouseOver(event.x(), event.y()) && child.mouseDragged(event, dragX, dragY)) {
 				if (child instanceof BlockPreview) {
 					lastRotationSetTime = System.currentTimeMillis() + 100_000;
 				}
@@ -376,12 +328,16 @@ public class DecorationTableScreen extends AbstractContainerScreen<DecorationTab
 				return true;
 			}
 		}
-		return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+		return super.mouseDragged(event, dragX, dragY);
 	}
 
 	@Override
-	protected void renderTooltip(GuiGraphics guiGraphics, int x, int y) {
-		super.renderTooltip(guiGraphics, x, y);
+	public void extractTooltip(GuiGraphicsExtractor guiGraphics, int x, int y) {
+		if (colorPicker != null) {
+			return;
+		}
+
+		super.extractTooltip(guiGraphics, x, y);
 
 		renderables.forEach(renderable -> {
 			if (renderable instanceof WidgetBase widget) {
@@ -391,28 +347,28 @@ public class DecorationTableScreen extends AbstractContainerScreen<DecorationTab
 	}
 
 	@Override
-	public boolean mouseClicked(double mouseX, double mouseY, int button) {
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		if (colorPicker != null) {
-			return colorPicker.mouseClicked(mouseX, mouseY, button);
+			return colorPicker.mouseClicked(event, doubleClick);
 		}
 		GuiEventListener focused = getFocused();
-		if (focused != null && !focused.isMouseOver(mouseX, mouseY) && (focused instanceof WidgetBase widgetBase)) {
+		if (focused != null && !focused.isMouseOver(event.x(), event.y()) && (focused instanceof WidgetBase widgetBase)) {
 			widgetBase.setFocused(false);
 		}
 
-		return super.mouseClicked(mouseX, mouseY, button);
+		return super.mouseClicked(event, doubleClick);
 	}
 
 	@Override
-	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-		if (keyCode == 256 && colorPicker != null) {
+	public boolean keyPressed(KeyEvent event) {
+		if (event.key() == 256 && colorPicker != null) {
 			colorPicker = null;
 			blockPreview.setVisible(true);
 			updatePreviewStacks();
 			return true;
 		}
 
-		return super.keyPressed(keyCode, scanCode, modifiers);
+		return super.keyPressed(event);
 	}
 
 	private static class PartIcon extends WidgetBase {
@@ -426,19 +382,19 @@ public class DecorationTableScreen extends AbstractContainerScreen<DecorationTab
 		}
 
 		@Override
-		protected void renderBg(GuiGraphics guiGraphics, Minecraft minecraft, int mouseX, int mouseY) {
+		protected void renderBg(GuiGraphicsExtractor guiGraphics, Minecraft minecraft, int mouseX, int mouseY) {
 			GuiHelper.blit(guiGraphics, x, y, texture);
 		}
 
 		@Override
-		protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
+		protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
 			//noop
 		}
 
 		@Override
-		public void renderTooltip(Screen screen, GuiGraphics guiGraphics, int mouseX, int mouseY) {
+		public void renderTooltip(Screen screen, GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
 			if (isMouseOver(mouseX, mouseY)) {
-				guiGraphics.renderTooltip(screen.font, tooltip, mouseX, mouseY);
+				guiGraphics.setTooltipForNextFrame(screen.font, tooltip, mouseX, mouseY);
 			}
 		}
 	}
@@ -453,7 +409,7 @@ public class DecorationTableScreen extends AbstractContainerScreen<DecorationTab
 		}
 
 		@Override
-		protected void renderBg(GuiGraphics guiGraphics, Minecraft minecraft, int mouseX, int mouseY) {
+		protected void renderBg(GuiGraphicsExtractor guiGraphics, Minecraft minecraft, int mouseX, int mouseY) {
 			if (hasNoPartsToShow()) {
 				return;
 			}
@@ -466,18 +422,18 @@ public class DecorationTableScreen extends AbstractContainerScreen<DecorationTab
 		}
 
 		@Override
-		protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
+		protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
 			//noop
 		}
 
 		@Override
-		public void renderTooltip(Screen screen, GuiGraphics guiGraphics, int mouseX, int mouseY) {
+		public void renderTooltip(Screen screen, GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
 			if (hasNoPartsToShow()) {
 				return;
 			}
 
 			if (isMouseOver(mouseX, mouseY)) {
-				guiGraphics.renderTooltip(screen.font, getPartStorageTooltip(), Optional.empty(), mouseX, mouseY);
+				guiGraphics.setTooltipForNextFrame(screen.font, getPartStorageTooltip(), Optional.empty(), mouseX, mouseY);
 			} else if (!partStorageTooltip.isEmpty()) {
 				partStorageTooltip.clear();
 			}
@@ -504,18 +460,18 @@ public class DecorationTableScreen extends AbstractContainerScreen<DecorationTab
 		}
 
 		@Override
-		protected void renderBg(GuiGraphics guiGraphics, Minecraft minecraft, int mouseX, int mouseY) {
+		protected void renderBg(GuiGraphicsExtractor guiGraphics, Minecraft minecraft, int mouseX, int mouseY) {
 
 		}
 
 		@Override
-		protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
+		protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
 			ItemStack stack = stackSupplier.get();
 			if (stack.isEmpty()) {
 				return;
 			}
 
-			guiGraphics.renderItem(stack, x + 1, y + 1);
+			guiGraphics.item(stack, x + 1, y + 1);
 			if (isMouseOver(mouseX, mouseY)) {
 				GuiHelper.blit(guiGraphics, x, y, BUTTON_HOVER);
 			}
@@ -523,9 +479,11 @@ public class DecorationTableScreen extends AbstractContainerScreen<DecorationTab
 	}
 
 	private static class BlockPreview extends CompositeWidgetBase<WidgetBase> {
+		private static final int DEFAULT_X_ROTATION = 30;
+		private static final int DEFAULT_Y_ROTATION = 45;
 		private final List<ItemStack> previewStacks = new ArrayList<>();
-		private float xAxisRotation = 30;
-		private float yAxisRotation = 45;
+		private float xAxisRotation = DEFAULT_X_ROTATION;
+		private float yAxisRotation = DEFAULT_Y_ROTATION;
 
 		private float fromXAxisRotation = xAxisRotation;
 		private float fromYAxisRotation = yAxisRotation;
@@ -568,18 +526,7 @@ public class DecorationTableScreen extends AbstractContainerScreen<DecorationTab
 		}
 
 		public void resetToDefaultRotation() {
-			if (previewStacks.isEmpty()) {
-				return;
-			}
-
-			ItemStack previewStack = previewStacks.get(selectedPreview);
-			if (previewStack.isEmpty()) {
-				return;
-			}
-
-
-			ItemTransform guiTransform = minecraft.getItemRenderer().getModel(previewStack, null, null, 0).getTransforms().getTransform(ItemDisplayContext.GUI);
-			setTargetRotations((int) guiTransform.rotation.x(), (int) guiTransform.rotation.y());
+			setTargetRotations(DEFAULT_X_ROTATION, DEFAULT_Y_ROTATION);
 		}
 
 		public void setTargetRotations(int xAxisRotation, int yAxisRotation) {
@@ -595,13 +542,13 @@ public class DecorationTableScreen extends AbstractContainerScreen<DecorationTab
 		}
 
 		@Override
-		protected void renderBg(GuiGraphics guiGraphics, Minecraft minecraft, int mouseX, int mouseY) {
+		protected void renderBg(GuiGraphicsExtractor guiGraphics, Minecraft minecraft, int mouseX, int mouseY) {
 			guiGraphics.fill(x, y, x + getWidth(), y + getHeight(), 0xFF_000000);
 		}
 
 		@Override
-		protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
-			super.renderWidget(guiGraphics, mouseX, mouseY, partialTicks);
+		protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+			super.extractWidgetRenderState(guiGraphics, mouseX, mouseY, partialTicks);
 			if (previewStacks.isEmpty()) {
 				return;
 			}
@@ -614,32 +561,8 @@ public class DecorationTableScreen extends AbstractContainerScreen<DecorationTab
 
 			updateRotations();
 
-			PoseStack pose = guiGraphics.pose();
-			pose.pushPose();
 			float yCenter = (getHeight() - (previewStackButtons.isEmpty() ? 0 : 20)) / 2f;
-			pose.translate(x + getWidth() / 2f, y + yCenter, 150);
-			pose.mulPose(Axis.XN.rotationDegrees(xAxisRotation));
-			pose.mulPose(Axis.YP.rotationDegrees(yAxisRotation));
-			int scale = 48;
-			pose.scale(scale, -scale, scale);
-			pose.translate(-0.5, -0.5, -0.5);
-			ItemRenderer itemRenderer = minecraft.getItemRenderer();
-			BakedModel bakedModel = itemRenderer.getModel(previewStack, null, null, 0);
-			int combinedLight = 15728880;
-			if (bakedModel.isCustomRenderer()) {
-				BuiltinItemRendererRegistry.INSTANCE.get(previewStack.getItem()).render(previewStack, ItemDisplayContext.GUI, pose, guiGraphics.bufferSource(), combinedLight, OverlayTexture.NO_OVERLAY);
-			} else {
-				/*Iterator<BakedModel> renderPasses = bakedModel.getRenderPasses(previewStack, true).iterator();
-				renderPasses.forEachRemaining(model -> {
-					Iterator<RenderType> renderTypes = model.getRenderTypes(previewStack, true).iterator();*/
-					RenderType renderType = ItemBlockRenderTypes.getRenderType(previewStack, true);
-					//renderTypes.forEachRemaining(renderType -> {
-						VertexConsumer vertexconsumer = ItemRenderer.getFoilBufferDirect(guiGraphics.bufferSource(), renderType, true, previewStack.hasFoil());
-						itemRenderer.renderModelLists(bakedModel, previewStack, combinedLight, OverlayTexture.NO_OVERLAY, pose, vertexconsumer);
-					/*});
-				});*/
-			}
-			pose.popPose();
+			guiGraphics.item(previewStack, Math.round(x + getWidth() / 2f - 8), Math.round(y + yCenter - 8));
 		}
 
 		private void updateRotations() {
@@ -657,9 +580,9 @@ public class DecorationTableScreen extends AbstractContainerScreen<DecorationTab
 		}
 
 		@Override
-		public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-			if (!previewStackButtons.isEmpty() && mouseY > y + getHeight() - 20) {
-				return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+		public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+			if (!previewStackButtons.isEmpty() && event.y() > y + getHeight() - 20) {
+				return super.mouseDragged(event, dragX, dragY);
 			}
 
 			yAxisRotation += 2 * dragX;

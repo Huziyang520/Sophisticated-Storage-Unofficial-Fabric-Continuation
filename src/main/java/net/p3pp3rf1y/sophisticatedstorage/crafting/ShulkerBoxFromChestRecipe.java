@@ -67,8 +67,9 @@ public class ShulkerBoxFromChestRecipe extends ShapedRecipe implements IWrapperR
 	}
 
 	@Override
-	public RecipeSerializer<?> getSerializer() {
-		return ModBlocks.SHULKER_BOX_FROM_CHEST_RECIPE_SERIALIZER.get();
+	@SuppressWarnings("unchecked")
+	public RecipeSerializer<ShapedRecipe> getSerializer() {
+		return (RecipeSerializer<ShapedRecipe>) ModBlocks.SHULKER_BOX_FROM_CHEST_RECIPE_SERIALIZER.get();
 	}
 
 	public static RecipeSerializer<ShulkerBoxFromChestRecipe> createSerializer() {

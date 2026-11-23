@@ -82,8 +82,9 @@ public class DoubleChestTierUpgradeShapelessRecipe extends NormalCraftingRecipe 
 	}
 
 	@Override
-	public RecipeSerializer<?> getSerializer() {
-		return ModBlocks.DOUBLE_CHEST_TIER_UPGRADE_SHAPELESS_RECIPE_SERIALIZER.get();
+	@SuppressWarnings("unchecked")
+	public RecipeSerializer<? extends NormalCraftingRecipe> getSerializer() {
+		return (RecipeSerializer<? extends NormalCraftingRecipe>) ModBlocks.DOUBLE_CHEST_TIER_UPGRADE_SHAPELESS_RECIPE_SERIALIZER.get();
 	}
 
 	public static RecipeSerializer<DoubleChestTierUpgradeShapelessRecipe> createSerializer() {

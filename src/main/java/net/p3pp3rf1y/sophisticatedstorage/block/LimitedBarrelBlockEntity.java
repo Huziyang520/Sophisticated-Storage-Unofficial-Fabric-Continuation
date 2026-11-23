@@ -241,13 +241,13 @@ public class LimitedBarrelBlockEntity extends BarrelBlockEntity implements ICoun
 	@Override
 	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
 		CompoundTag updateTag = super.getUpdateTag(registries);
-		List<Integer> sc = new ArrayList<>();
+		int[] counts = new int[getStorageWrapper().getInventoryHandler().getSlotCount()];
 		ListTag sfl = new ListTag();
 		InventoryHelper.iterate(getStorageWrapper().getInventoryHandler(), (slot, stack) -> {
-			sc.add(slot, stack.getCount());
+			counts[slot] = stack.getCount();
 			sfl.add(slot, FloatTag.valueOf(stack.getCount() / (float) getStorageWrapper().getInventoryHandler().getStackLimit(slot, stack)));
 		});
-		updateTag.putIntArray(SLOT_COUNTS_TAG, sc);
+		updateTag.putIntArray(SLOT_COUNTS_TAG, counts);
 		updateTag.put(SLOT_FILL_LEVELS_TAG, sfl);
 		return updateTag;
 	}
@@ -283,7 +283,7 @@ public class LimitedBarrelBlockEntity extends BarrelBlockEntity implements ICoun
 		showFillLevels = input.getBooleanOr("showFillLevels", false);
 		CompoundTag tag = new CompoundTag();
 		input.read("slotColors", CompoundTag.CODEC).ifPresent(slotColorsTag -> tag.put("slotColors", slotColorsTag));
-		slotColors = NBTHelper.getMap(tag, "slotColors", Integer::valueOf, (tagName, t) -> Optional.of(DyeColor.byId(((IntTag) t).getAsInt()))).orElseGet(HashMap::new);
+		slotColors = NBTHelper.getMap(tag, "slotColors", Integer::valueOf, (tagName, t) -> t.asInt().map(DyeColor::byId)).orElseGet(HashMap::new);
 	}
 
 	@Override

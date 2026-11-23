@@ -26,12 +26,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.p3pp3rf1y.sophisticatedcore.init.ModCoreDataComponents;
+import net.p3pp3rf1y.sophisticatedcore.platform.RegistryRegistrationContext;
 import net.p3pp3rf1y.sophisticatedcore.util.*;
 import net.p3pp3rf1y.sophisticatedstorage.block.*;
 import net.p3pp3rf1y.sophisticatedstorage.client.gui.StorageTranslationHelper;
@@ -41,6 +43,7 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 import java.util.*;
+import java.util.function.Consumer;
 
 public class PaintbrushItem extends ItemBase {
 	public static final Codec<Map<Identifier, Integer>> REMAINING_PARTS_CODEC =
@@ -51,7 +54,7 @@ public class PaintbrushItem extends ItemBase {
 					buf -> buf.readMap(Identifier.STREAM_CODEC, ByteBufCodecs.INT));
 
 	public PaintbrushItem() {
-		super(new Properties().stacksTo(1));
+		super(RegistryRegistrationContext.itemProperties().stacksTo(1));
 	}
 
 	public static void setBarrelMaterials(ItemStack paintbrush, Map<BarrelMaterial, Identifier> materials) {
@@ -383,17 +386,17 @@ public class PaintbrushItem extends ItemBase {
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag tooltipFlag) {
-		super.appendHoverText(stack, context, tooltip, tooltipFlag);
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag tooltipFlag) {
+		super.appendHoverText(stack, context, display, tooltip, tooltipFlag);
 
-		tooltip.addAll(StorageTranslationHelper.INSTANCE.getTranslatedLines(StorageTranslationHelper.INSTANCE.translItemTooltip(stack.getItem()), null, ChatFormatting.DARK_GRAY));
+		StorageTranslationHelper.INSTANCE.getTranslatedLines(StorageTranslationHelper.INSTANCE.translItemTooltip(stack.getItem()), null, ChatFormatting.DARK_GRAY).forEach(tooltip);
 
 		if (hasBarrelMaterials(stack)) {
-			tooltip.add(Component.translatable(StorageTranslationHelper.INSTANCE.translItemTooltip("paintbrush") + ".materials").withStyle(ChatFormatting.GRAY));
+			tooltip.accept(Component.translatable(StorageTranslationHelper.INSTANCE.translItemTooltip("paintbrush") + ".materials").withStyle(ChatFormatting.GRAY));
 			Map<BarrelMaterial, Identifier> barrelMaterials = getBarrelMaterials(stack);
 			barrelMaterials.forEach((barrelMaterial, blockName) -> {
 				BuiltInRegistries.BLOCK.getOptional(blockName).ifPresent(block -> {
-					tooltip.add(
+					tooltip.accept(
 							Component.translatable(StorageTranslationHelper.INSTANCE.translItemTooltip("paintbrush") + ".material",
 									Component.translatable(StorageTranslationHelper.INSTANCE.translGui("barrel_part." + barrelMaterial.getSerializedName())),
 									block.getName().withStyle(ChatFormatting.DARK_AQUA)
@@ -405,7 +408,7 @@ public class PaintbrushItem extends ItemBase {
 
 		if (hasMainColor(stack)) {
 			int mainColor = getMainColor(stack);
-			tooltip.add(Component.translatable(StorageTranslationHelper.INSTANCE.translItemTooltip("paintbrush") + ".main_color",
+			tooltip.accept(Component.translatable(StorageTranslationHelper.INSTANCE.translItemTooltip("paintbrush") + ".main_color",
 							Component.literal(ColorHelper.getHexColor(mainColor)).withStyle(Style.EMPTY.withColor(mainColor))
 					).withStyle(ChatFormatting.GRAY)
 			);
@@ -413,7 +416,7 @@ public class PaintbrushItem extends ItemBase {
 
 		if (hasAccentColor(stack)) {
 			int accentColor = getAccentColor(stack);
-			tooltip.add(Component.translatable(StorageTranslationHelper.INSTANCE.translItemTooltip("paintbrush") + ".accent_color",
+			tooltip.accept(Component.translatable(StorageTranslationHelper.INSTANCE.translItemTooltip("paintbrush") + ".accent_color",
 							Component.literal(ColorHelper.getHexColor(accentColor)).withStyle(Style.EMPTY.withColor(accentColor))
 					).withStyle(ChatFormatting.GRAY)
 			);

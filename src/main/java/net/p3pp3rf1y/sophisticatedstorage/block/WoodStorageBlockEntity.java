@@ -1,7 +1,6 @@
 package net.p3pp3rf1y.sophisticatedstorage.block;
 
 import net.p3pp3rf1y.sophisticatedcore.platform.SlottedStackStorage;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -72,7 +71,7 @@ public abstract class WoodStorageBlockEntity extends StorageBlockEntity {
 	}
 
 	private Component makeWoodStorageDescriptionId(@Nullable WoodType wt) {
-		String id = Util.makeDescriptionId("block", Objects.requireNonNull(BuiltInRegistries.BLOCK.getKey(getBlockState().getBlock())));
+		String id = Objects.requireNonNull(BuiltInRegistries.BLOCK.getKey(getBlockState().getBlock())).toLanguageKey("block");
 		return WoodStorageBlockItem.getDisplayName(id, wt);
 	}
 

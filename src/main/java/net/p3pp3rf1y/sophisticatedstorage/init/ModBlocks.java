@@ -443,7 +443,7 @@ public class ModBlocks {
 					removePaint(stack);
 					LayeredCauldronBlock.lowerFillLevel(state, level, pos);
 				}
-				return InteractionResult.sidedSuccess(level.isClientSide);
+				return InteractionResult.sidedSuccess(level.isClientSide());
 			}
 			return InteractionResult.PASS;
 		}

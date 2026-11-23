@@ -1,8 +1,5 @@
 package net.p3pp3rf1y.sophisticatedstorage.block;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.p3pp3rf1y.sophisticatedcore.renderdata.RenderInfo;
@@ -11,6 +8,9 @@ import net.p3pp3rf1y.sophisticatedcore.util.WorldHelper;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Tracks whether displayed items change often enough to need per-frame updates.
+ */
 public class DynamicRenderTracker implements IDynamicRenderTracker {
 	private static final int DYNAMIC_CHECK_WINDOW_TICKS = 100;
 	private static final int MAX_ITEM_CHANGES_IN_WINDOW = 4;
@@ -28,19 +28,17 @@ public class DynamicRenderTracker implements IDynamicRenderTracker {
 
 	@Override
 	public void onRenderInfoUpdated(RenderInfo ri) {
-		if (getLevel().isClientSide) {
-			RenderInfo.ItemDisplayRenderInfo itemDisplayRenderInfo = ri.getItemDisplayRenderInfo();
-			List<RenderInfo.DisplayItem> displayItems = itemDisplayRenderInfo.getDisplayItems();
+		if (getLevel().isClientSide()) {
+			List<RenderInfo.DisplayItem> displayItems = ri.getItemDisplayRenderInfo().getDisplayItems();
 			if (displayItems.isEmpty()) {
 				lastRenderedItems.clear();
 				dynamicRenderer = false;
+				fullyDynamic = false;
 				return;
 			}
-
 			if (renderedItemsHaventChanged(displayItems)) {
 				return;
 			}
-
 			updateDynamicFlags(displayItems);
 		} else {
 			WorldHelper.notifyBlockUpdate(storageBlockEntity);
@@ -53,16 +51,8 @@ public class DynamicRenderTracker implements IDynamicRenderTracker {
 
 		boolean wasDynamic = dynamicRenderer;
 		boolean wasFullyDynamic = fullyDynamic;
-
-		fullyDynamic = !displayItems.isEmpty();
-		dynamicRenderer = false;
-		for (var displayItem : displayItems) {
-			if (hasItemModelCustomRenderer(displayItem.getItem())) {
-				dynamicRenderer = true;
-			} else {
-				fullyDynamic = false;
-			}
-		}
+		dynamicRenderer = true;
+		fullyDynamic = true;
 
 		if (!updateItemChangeExpirations()) {
 			dynamicRenderer = true;
@@ -86,13 +76,6 @@ public class DynamicRenderTracker implements IDynamicRenderTracker {
 		return true;
 	}
 
-	private boolean hasItemModelCustomRenderer(ItemStack item) {
-		Minecraft minecraft = Minecraft.getInstance();
-		ItemRenderer itemRenderer = minecraft.getItemRenderer();
-		BakedModel model = itemRenderer.getModel(item, null, minecraft.player, 0);
-		return model.isCustomRenderer();
-	}
-
 	private boolean updateItemChangeExpirations() {
 		boolean timeSet = false;
 		int timeDiff = (int) Math.min(DYNAMIC_CHECK_WINDOW_TICKS, getLevel().getGameTime() - lastItemChangeTime);
@@ -109,7 +92,7 @@ public class DynamicRenderTracker implements IDynamicRenderTracker {
 	}
 
 	private Level getLevel() {
-		//noinspection ConstantConditions - level is not null at the point this tracker is running
+		//noinspection ConstantConditions - level is available whenever render info is updated
 		return storageBlockEntity.getLevel();
 	}
 

@@ -66,8 +66,9 @@ public class DoubleChestTierUpgradeRecipe extends ShapedRecipe implements IWrapp
 	}
 
 	@Override
-	public RecipeSerializer<?> getSerializer() {
-		return ModBlocks.DOUBLE_CHEST_TIER_UPGRADE_RECIPE_SERIALIZER.get();
+	@SuppressWarnings("unchecked")
+	public RecipeSerializer<ShapedRecipe> getSerializer() {
+		return (RecipeSerializer<ShapedRecipe>) ModBlocks.DOUBLE_CHEST_TIER_UPGRADE_RECIPE_SERIALIZER.get();
 	}
 
 	public static RecipeSerializer<DoubleChestTierUpgradeRecipe> createSerializer() {

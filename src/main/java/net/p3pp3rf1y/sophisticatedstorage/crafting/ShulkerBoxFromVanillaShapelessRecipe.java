@@ -89,8 +89,9 @@ public class ShulkerBoxFromVanillaShapelessRecipe extends NormalCraftingRecipe i
 	}
 
 	@Override
-	public RecipeSerializer<?> getSerializer() {
-		return ModBlocks.SHULKER_BOX_FROM_VANILLA_SHAPELESS_RECIPE_SERIALIZER.get();
+	@SuppressWarnings("unchecked")
+	public RecipeSerializer<? extends NormalCraftingRecipe> getSerializer() {
+		return (RecipeSerializer<? extends NormalCraftingRecipe>) ModBlocks.SHULKER_BOX_FROM_VANILLA_SHAPELESS_RECIPE_SERIALIZER.get();
 	}
 
 	public static RecipeSerializer<ShulkerBoxFromVanillaShapelessRecipe> createSerializer() {

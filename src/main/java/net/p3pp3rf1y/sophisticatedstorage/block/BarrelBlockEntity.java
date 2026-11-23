@@ -20,7 +20,6 @@ import net.p3pp3rf1y.sophisticatedstorage.init.ModBlocks;
 
 import java.util.EnumMap;
 import java.util.Map;
-import java.util.Optional;
 
 public class BarrelBlockEntity extends WoodStorageBlockEntity implements IMaterialHolder {
 	private static final String MATERIALS_TAG = "materials";
@@ -88,7 +87,7 @@ public class BarrelBlockEntity extends WoodStorageBlockEntity implements IMateri
 	@Override
 	public void setLevel(Level level) {
 		super.setLevel(level);
-		if (level.isClientSide) {
+		if (level.isClientSide()) {
 			dynamicRenderTracker = new DynamicRenderTracker(this);
 		}
 	}
@@ -120,7 +119,7 @@ public class BarrelBlockEntity extends WoodStorageBlockEntity implements IMateri
 		super.loadSynchronizedData(input);
 		CompoundTag tag = new CompoundTag();
 		input.read(MATERIALS_TAG, CompoundTag.CODEC).ifPresent(materialsTag -> tag.put(MATERIALS_TAG, materialsTag));
-		materials = NBTHelper.getMap(tag, MATERIALS_TAG, BarrelMaterial::fromName, (bm, t) -> Optional.of(Identifier.parse(t.getAsString()))).orElse(Map.of());
+		materials = NBTHelper.getMap(tag, MATERIALS_TAG, BarrelMaterial::fromName, (bm, t) -> t.asString().map(Identifier::parse)).orElse(Map.of());
 	}
 
 	@Override

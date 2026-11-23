@@ -3,7 +3,7 @@ package net.p3pp3rf1y.sophisticatedstorage.item;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -12,6 +12,7 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.utils.TranslationHelper;
@@ -19,16 +20,16 @@ import net.p3pp3rf1y.sophisticatedcore.extensions.component.SophisticatedDataCom
 import net.p3pp3rf1y.sophisticatedstorage.init.ModDataComponents;
 
 import javax.annotation.Nullable;
-import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 public class WoodStorageBlockItem extends StorageBlockItem {
 
     public static final StreamCodec<FriendlyByteBuf, WoodType> WOOD_TYPE_STREAM_CODEC =
             StreamCodec.of((buf, wt) -> buf.writeUtf(wt.name()), buf -> {
-                WoodType woodType = WoodType.TYPES.get(buf.readUtf());
-                return woodType == null ? WoodType.OAK : woodType;
+                String name = buf.readUtf();
+                return WoodType.values().filter(wt -> wt.name().equals(name)).findFirst().orElse(WoodType.OAK);
             });
 
     public WoodStorageBlockItem(Block block, Properties properties) {
@@ -44,17 +45,17 @@ public class WoodStorageBlockItem extends StorageBlockItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tooltip, tooltipFlag);
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag tooltipFlag) {
+        super.appendHoverText(stack, context, display, tooltip, tooltipFlag);
         if (isPacked(stack)) {
             if (tooltipFlag.isAdvanced()) {
                 HolderLookup.Provider registries = context.registries();
                 if (registries != null) {
-                    StackStorageWrapper.fromStack(stack).getContentsUuid().ifPresent(uuid -> tooltip.add(Component.literal("UUID: " + uuid).withStyle(ChatFormatting.DARK_GRAY)));
+                    StackStorageWrapper.fromStack(stack).getContentsUuid().ifPresent(uuid -> tooltip.accept(Component.literal("UUID: " + uuid).withStyle(ChatFormatting.DARK_GRAY)));
                 }
             }
-            if (!Screen.hasShiftDown()) {
-                tooltip.add(Component.translatable(
+            if (!Minecraft.getInstance().hasShiftDown()) {
+                tooltip.accept(Component.translatable(
                         TranslationHelper.INSTANCE.translItemTooltip("storage") + ".press_for_contents",
                         Component.translatable(TranslationHelper.INSTANCE.translItemTooltip("storage") + ".shift").withStyle(ChatFormatting.AQUA)
                 ).withStyle(ChatFormatting.GRAY));

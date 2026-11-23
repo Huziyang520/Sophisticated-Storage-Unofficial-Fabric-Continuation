@@ -11,6 +11,7 @@ import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Containers;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -70,15 +71,15 @@ public class ChestBlockEntity extends WoodStorageBlockEntity {
 		}
 
 		@Override
-		public void incrementOpeners(Player player, Level level, BlockPos pos, BlockState state) {
-			super.incrementOpeners(player, level, pos, state);
+		public void incrementOpeners(LivingEntity player, Level level, BlockPos pos, BlockState state, double interactionRange) {
+			super.incrementOpeners(player, level, pos, state, interactionRange);
 			if (isMainChest()) {
-				runOnTheOtherPart(level, pos, state, (blockEntity, neighborPos) -> blockEntity.openersCounter.incrementOpeners(player, level, neighborPos, level.getBlockState(neighborPos)));
+				runOnTheOtherPart(level, pos, state, (blockEntity, neighborPos) -> blockEntity.openersCounter.incrementOpeners(player, level, neighborPos, level.getBlockState(neighborPos), interactionRange));
 			}
 		}
 
 		@Override
-		public void decrementOpeners(Player player, Level level, BlockPos pos, BlockState state) {
+		public void decrementOpeners(LivingEntity player, Level level, BlockPos pos, BlockState state) {
 			super.decrementOpeners(player, level, pos, state);
 			if (isMainChest()) {
 				runOnTheOtherPart(level, pos, state, (blockEntity, neighborPos) -> blockEntity.openersCounter.decrementOpeners(player, level, neighborPos, level.getBlockState(neighborPos)));
@@ -178,12 +179,11 @@ public class ChestBlockEntity extends WoodStorageBlockEntity {
 	}
 
 	@Override
-	public void onNeighborChange(BlockPos neighborPos) {
-		Direction direction = getNeighborDirection(neighborPos);
-		if (direction == null) {
-			return;
+	public void onNeighborChange() {
+		List<INeighborChangeListenerUpgrade> upgrades = getMainStorageWrapper().getUpgradeHandler().getWrappersThatImplement(INeighborChangeListenerUpgrade.class);
+		for (Direction direction : Direction.values()) {
+			upgrades.forEach(upgrade -> upgrade.onNeighborChange(level, worldPosition, direction));
 		}
-		getMainStorageWrapper().getUpgradeHandler().getWrappersThatImplement(INeighborChangeListenerUpgrade.class).forEach(upgrade -> upgrade.onNeighborChange(level, worldPosition, direction));
 	}
 
 	private void moveOtherPartStacksToIt() {

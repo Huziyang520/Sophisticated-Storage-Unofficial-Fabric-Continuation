@@ -11,7 +11,8 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.CopyNameFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValue;
 import net.p3pp3rf1y.sophisticatedstorage.init.ModBlocks;
 
 import java.util.List;
@@ -88,7 +89,7 @@ public class StorageBlockLootProvider extends LootTableProvider {
 		}
 
 		private static LootTable.Builder dropStorageWithContents(Item storageItem) {
-			LootPool.Builder pool = LootPool.lootPool().name("main").setRolls(ConstantValue.exactly(1))
+			LootPool.Builder pool = LootPool.lootPool().setRolls(Holder.direct(new ConstantValue(1)))
 					.add(LootItem.lootTableItem(storageItem))
 					.apply(CopyNameFunction.copyName(CopyNameFunction.NameSource.BLOCK_ENTITY))
 					.apply(CopyStorageDataFunction.builder());
@@ -98,8 +99,7 @@ public class StorageBlockLootProvider extends LootTableProvider {
 		public LootTable.Builder dropBlock(ItemLike item) {
 			return LootTable.lootTable().withPool(
 					applyExplosionCondition(item, LootPool.lootPool()
-						.name("main")
-						.setRolls(ConstantValue.exactly(1.0F))
+						.setRolls(Holder.direct(new ConstantValue(1)))
 						.add(LootItem.lootTableItem(item))
 					)
 			);

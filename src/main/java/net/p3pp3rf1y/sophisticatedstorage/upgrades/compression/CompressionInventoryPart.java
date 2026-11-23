@@ -4,7 +4,7 @@ import com.mojang.datafixers.util.Pair;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.data.AtlasIds;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -29,7 +29,7 @@ import static net.p3pp3rf1y.sophisticatedcore.util.MathHelper.intMaxCappedMultip
 
 public class CompressionInventoryPart implements IInventoryPartHandler {
 	public static final String NAME = "compression";
-	public static final Pair<Identifier, Identifier> EMPTY_COMPRESSION_SLOT = new Pair<>(InventoryMenu.BLOCK_ATLAS, SophisticatedStorage.getRL("item/empty_compression_slot"));
+	public static final Pair<Identifier, Identifier> EMPTY_COMPRESSION_SLOT = new Pair<>(AtlasIds.BLOCKS, SophisticatedStorage.getRL("item/empty_compression_slot"));
 	private final InventoryHandler parent;
 	private final SlotRange slotRange;
 	private final Supplier<MemorySettingsCategory> getMemorySettings;

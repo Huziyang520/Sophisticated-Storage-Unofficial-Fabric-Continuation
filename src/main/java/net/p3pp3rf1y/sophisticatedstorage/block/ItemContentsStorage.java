@@ -2,11 +2,11 @@ package net.p3pp3rf1y.sophisticatedstorage.block;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.SharedConstants;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.IntArrayTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.NbtUtils;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.datafix.DataFixTypes;
@@ -22,7 +22,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.UUID;
 
 public class ItemContentsStorage extends SavedData {
@@ -99,11 +98,11 @@ public class ItemContentsStorage extends SavedData {
 	}
 
 	private static void readStorageContents(CompoundTag nbt, ItemContentsStorage storage) {
-		ListTag storageContents = nbt.getList(nbt.contains("shulkerBoxContents") ? "shulkerBoxContents" : "storageContents", Tag.TAG_COMPOUND);
-		for (Tag n : storageContents) {
-			CompoundTag uuidContentsPair = (CompoundTag) n;
-			UUID uuid = NbtUtils.loadUUID(Objects.requireNonNull(uuidContentsPair.get("uuid")));
-			CompoundTag contents = uuidContentsPair.getCompound("contents");
+		ListTag storageContents = nbt.getListOrEmpty(nbt.contains("shulkerBoxContents") ? "shulkerBoxContents" : "storageContents");
+		for (int i = 0; i < storageContents.size(); i++) {
+			CompoundTag uuidContentsPair = storageContents.getCompoundOrEmpty(i);
+			UUID uuid = UUIDUtil.uuidFromIntArray(uuidContentsPair.getIntArray("uuid").orElseThrow(() -> new IllegalArgumentException("Missing storage uuid")));
+			CompoundTag contents = uuidContentsPair.getCompoundOrEmpty("contents");
 			storage.storageContents.put(uuid, contents);
 		}
 	}
@@ -118,7 +117,7 @@ public class ItemContentsStorage extends SavedData {
 		ListTag storageContentsNbt = new ListTag();
 		for (Map.Entry<UUID, CompoundTag> entry : storageContents.entrySet()) {
 			CompoundTag uuidContentsPair = new CompoundTag();
-			uuidContentsPair.put("uuid", NbtUtils.createUUID(entry.getKey()));
+			uuidContentsPair.put("uuid", new IntArrayTag(UUIDUtil.uuidToIntArray(entry.getKey())));
 			uuidContentsPair.put("contents", entry.getValue());
 			storageContentsNbt.add(uuidContentsPair);
 		}

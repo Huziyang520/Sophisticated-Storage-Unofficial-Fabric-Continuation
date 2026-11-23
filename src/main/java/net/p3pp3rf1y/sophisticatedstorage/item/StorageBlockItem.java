@@ -27,18 +27,18 @@ public class StorageBlockItem extends BlockItemBase implements ITintableBlockIte
 		if (customData == null) {
 			return Optional.empty();
 		}
-		return Optional.of(customData.copyTag().getCompound(STORAGE_WRAPPER_TAG));
+		return customData.copyTag().getCompound(STORAGE_WRAPPER_TAG);
 	}
 
 	public static Optional<Integer> getMainColorFromComponentHolder(SophisticatedDataComponentHolder componentHolder) {
 		return getEntityWrapperTagFromStack(componentHolder)
-				.flatMap(tag -> tag.contains(StorageWrapper.MAIN_COLOR_TAG) ? Optional.of(tag.getInt(StorageWrapper.MAIN_COLOR_TAG)) : Optional.empty())
+				.flatMap(tag -> tag.getInt(StorageWrapper.MAIN_COLOR_TAG))
 				.or(() -> Optional.ofNullable(componentHolder.sophisticatedCore_get(ModCoreDataComponents.MAIN_COLOR)));
 	}
 
 	public static Optional<Integer> getAccentColorFromComponentHolder(SophisticatedDataComponentHolder componentHolder) {
 		return getEntityWrapperTagFromStack(componentHolder)
-				.flatMap(tag -> tag.contains(StorageWrapper.ACCENT_COLOR_TAG) ? Optional.of(tag.getInt(StorageWrapper.ACCENT_COLOR_TAG)) : Optional.empty())
+				.flatMap(tag -> tag.getInt(StorageWrapper.ACCENT_COLOR_TAG))
 				.or(() -> Optional.ofNullable(componentHolder.sophisticatedCore_get(ModCoreDataComponents.ACCENT_COLOR)));
 	}
 

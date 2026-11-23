@@ -1,7 +1,6 @@
 package net.p3pp3rf1y.sophisticatedstorage.block;
 
 import net.p3pp3rf1y.sophisticatedcore.platform.SlottedStackStorage;
-import net.fabricmc.fabric.api.block.BlockPickInteractionAware;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -17,6 +16,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Nameable;
+import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -24,8 +24,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 import net.p3pp3rf1y.sophisticatedcore.controller.IControllableStorage;
 import net.p3pp3rf1y.sophisticatedcore.controller.ILinkable;
 import net.p3pp3rf1y.sophisticatedcore.inventory.CachedFailedInsertInventoryHandler;
@@ -89,12 +87,7 @@ public abstract class StorageBlockEntity extends BlockEntity implements IControl
 				BlockPos pos = getBlockPos();
 				BlockState state = getBlockState();
 
-				ItemStack clonedStack;
-				if (state.getBlock() instanceof BlockPickInteractionAware) {
-					clonedStack = ((BlockPickInteractionAware) state.getBlock()).getPickedStack(state, getLevel(), pos, null, new BlockHitResult(new Vec3(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5), Direction.DOWN, pos, true));
-				} else {
-					clonedStack = state.getBlock().getCloneItemStack(getLevel(), pos, state);
-				}
+				ItemStack clonedStack = ((StorageBlockBase) state.getBlock()).getCloneItemStack(getLevel(), pos, state, true);
 				return addWrappedStorageStackData(clonedStack, state);
 			}
 
@@ -162,7 +155,7 @@ public abstract class StorageBlockEntity extends BlockEntity implements IControl
 	}
 
 	protected boolean canRefreshUpgrades() {
-		return !isDroppingContents && level != null && !level.isClientSide;
+		return !isDroppingContents && level != null && !level.isClientSide();
 	}
 
 	@SuppressWarnings("java:S1172") //parameter used in override
@@ -221,17 +214,26 @@ public abstract class StorageBlockEntity extends BlockEntity implements IControl
 		}
 	}
 
-	public void startOpen(Player player) {
-		if (!remove && !player.isSpectator() && level != null) {
-			getOpenersCounter().incrementOpeners(player, level, getBlockPos(), getBlockState());
+	@Override
+	public void startOpen(ContainerUser user) {
+		if (!remove && !user.getLivingEntity().isSpectator() && level != null) {
+			getOpenersCounter().incrementOpeners(user.getLivingEntity(), level, getBlockPos(), getBlockState(), user.getContainerInteractionRange());
 		}
+	}
 
+	public void startOpen(Player player) {
+		startOpen((ContainerUser) player);
+	}
+
+	@Override
+	public void stopOpen(ContainerUser user) {
+		if (!remove && !user.getLivingEntity().isSpectator() && level != null) {
+			getOpenersCounter().decrementOpeners(user.getLivingEntity(), level, getBlockPos(), getBlockState());
+		}
 	}
 
 	public void stopOpen(Player player) {
-		if (!remove && !player.isSpectator() && level != null) {
-			getOpenersCounter().decrementOpeners(player, level, getBlockPos(), getBlockState());
-		}
+		stopOpen((ContainerUser) player);
 	}
 
 	public void recheckOpen() {
@@ -278,7 +280,7 @@ public abstract class StorageBlockEntity extends BlockEntity implements IControl
 		showLock = input.getBooleanOr("showLock", true);
 		showTier = input.getBooleanOr("showTier", true);
 		showUpgrades = input.getBooleanOr("showUpgrades", false);
-		if (level != null && level.isClientSide) {
+		if (level != null && level.isClientSide()) {
 			if (input.getBooleanOr("updateBlockRender", false)) {
 				WorldHelper.notifyBlockUpdate(this);
 			}
@@ -371,7 +373,7 @@ public abstract class StorageBlockEntity extends BlockEntity implements IControl
 	}
 
 	public void dropContents() {
-		if (level == null || level.isClientSide) {
+		if (level == null || level.isClientSide()) {
 			return;
 		}
 		isDroppingContents = true;
@@ -576,28 +578,11 @@ public abstract class StorageBlockEntity extends BlockEntity implements IControl
 		WorldHelper.notifyBlockUpdate(this);
 	}
 
-	public void onNeighborChange(BlockPos neighborPos) {
-		Direction direction = getNeighborDirection(neighborPos);
-		if (direction == null) {
-			return;
+	public void onNeighborChange() {
+		List<INeighborChangeListenerUpgrade> upgrades = storageWrapper.getUpgradeHandler().getWrappersThatImplement(INeighborChangeListenerUpgrade.class);
+		for (Direction direction : Direction.values()) {
+			upgrades.forEach(upgrade -> upgrade.onNeighborChange(level, worldPosition, direction));
 		}
-		storageWrapper.getUpgradeHandler().getWrappersThatImplement(INeighborChangeListenerUpgrade.class).forEach(upgrade -> upgrade.onNeighborChange(level, worldPosition, direction));
-	}
-
-	@Nullable
-	protected Direction getNeighborDirection(BlockPos neighborPos) {
-		Direction direction = null;
-		int normalX = Integer.signum(neighborPos.getX() - worldPosition.getX());
-		int normalY = Integer.signum(neighborPos.getY() - worldPosition.getY());
-		int normalZ = Integer.signum(neighborPos.getZ() - worldPosition.getZ());
-		for (Direction value : Direction.values()) {
-			Vec3i normal = value.getNormal();
-			if (normal.getX() == normalX && normal.getY() == normalY && normal.getZ() == normalZ) {
-				direction = value;
-				break;
-			}
-		}
-		return direction;
 	}
 
 	@SuppressWarnings("unused") //parameter used in override

@@ -2,11 +2,12 @@ package net.p3pp3rf1y.sophisticatedstorage.item;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.p3pp3rf1y.sophisticatedcore.platform.RegistryRegistrationContext;
 import net.p3pp3rf1y.sophisticatedstorage.init.ModDataComponents;
 
 public class ChestBlockItem extends WoodStorageBlockItem {
 	public ChestBlockItem(Block block) {
-		this(block, new Properties());
+		this(block, RegistryRegistrationContext.itemProperties());
 	}
 
 	public ChestBlockItem(Block block, Properties properties) {

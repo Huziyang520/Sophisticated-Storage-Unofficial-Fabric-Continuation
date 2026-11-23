@@ -83,8 +83,9 @@ public class StorageTierUpgradeShapelessRecipe extends NormalCraftingRecipe impl
 	}
 
 	@Override
-	public RecipeSerializer<?> getSerializer() {
-		return ModBlocks.STORAGE_TIER_UPGRADE_SHAPELESS_RECIPE_SERIALIZER.get();
+	@SuppressWarnings("unchecked")
+	public RecipeSerializer<? extends NormalCraftingRecipe> getSerializer() {
+		return (RecipeSerializer<? extends NormalCraftingRecipe>) ModBlocks.STORAGE_TIER_UPGRADE_SHAPELESS_RECIPE_SERIALIZER.get();
 	}
 
 	public static RecipeSerializer<StorageTierUpgradeShapelessRecipe> createSerializer() {
