@@ -21,7 +21,7 @@ import java.util.Map;
 
 public class BarrelBlockItem extends WoodStorageBlockItem {
 	public BarrelBlockItem(Block block) {
-		this(block, RegistryRegistrationContext.itemProperties());
+		this(block, RegistryRegistrationContext.itemProperties().useBlockDescriptionPrefix());
 	}
 
 	public BarrelBlockItem(Block block, Properties properties) {

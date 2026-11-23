@@ -32,7 +32,7 @@ import java.util.UUID;
 
 public class ShulkerBoxItem extends StorageBlockItem implements IStashStorageItem {
 	public ShulkerBoxItem(Block block) {
-		this(block, RegistryRegistrationContext.itemProperties().stacksTo(1));
+		this(block, RegistryRegistrationContext.itemProperties().useBlockDescriptionPrefix().stacksTo(1));
 	}
 
 	public ShulkerBoxItem(Block block, Properties properties) {

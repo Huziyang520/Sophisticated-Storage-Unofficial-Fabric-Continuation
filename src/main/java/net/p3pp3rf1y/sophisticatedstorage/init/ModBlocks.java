@@ -56,6 +56,13 @@ public class ModBlocks {
 	private ModBlocks() {
 	}
 
+	/**
+	 * Block items resolve their name through the block key, so they need the block description prefix.
+	 */
+	private static Item.Properties blockItemProperties() {
+		return RegistryRegistrationContext.itemProperties().useBlockDescriptionPrefix();
+	}
+
 	public static final TagKey<Item> BASE_TIER_WOODEN_STORAGE_TAG = TagKey.create(Registries.ITEM, SophisticatedStorage.getRL("base_tier_wooden_storage"));
 	public static final TagKey<Item> ALL_STORAGE_TAG = TagKey.create(Registries.ITEM, SophisticatedStorage.getRL("all_storage"));
 
@@ -82,12 +89,12 @@ public class ModBlocks {
 			RegistryRegistrationContext.blockProperties().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD)));
 	public static final Supplier<BarrelBlock> NETHERITE_BARREL = BLOCKS.register("netherite_barrel", () -> new BarrelBlock(Config.SERVER.netheriteBarrel.inventorySlotCount, Config.SERVER.netheriteBarrel.upgradeSlotCount,
 			RegistryRegistrationContext.blockProperties().mapColor(MapColor.WOOD).strength(2.5F, 1200).sound(SoundType.WOOD)));
-	public static final Supplier<BlockItem> BARREL_ITEM = ITEMS.register(BARREL_REG_NAME, () -> new BarrelBlockItem(BARREL.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> COPPER_BARREL_ITEM = ITEMS.register("copper_barrel", () -> new BarrelBlockItem(COPPER_BARREL.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> IRON_BARREL_ITEM = ITEMS.register("iron_barrel", () -> new BarrelBlockItem(IRON_BARREL.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> GOLD_BARREL_ITEM = ITEMS.register("gold_barrel", () -> new BarrelBlockItem(GOLD_BARREL.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> DIAMOND_BARREL_ITEM = ITEMS.register("diamond_barrel", () -> new BarrelBlockItem(DIAMOND_BARREL.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> NETHERITE_BARREL_ITEM = ITEMS.register("netherite_barrel", () -> new BarrelBlockItem(NETHERITE_BARREL.get(), RegistryRegistrationContext.itemProperties().fireResistant()));
+	public static final Supplier<BlockItem> BARREL_ITEM = ITEMS.register(BARREL_REG_NAME, () -> new BarrelBlockItem(BARREL.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> COPPER_BARREL_ITEM = ITEMS.register("copper_barrel", () -> new BarrelBlockItem(COPPER_BARREL.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> IRON_BARREL_ITEM = ITEMS.register("iron_barrel", () -> new BarrelBlockItem(IRON_BARREL.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> GOLD_BARREL_ITEM = ITEMS.register("gold_barrel", () -> new BarrelBlockItem(GOLD_BARREL.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> DIAMOND_BARREL_ITEM = ITEMS.register("diamond_barrel", () -> new BarrelBlockItem(DIAMOND_BARREL.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> NETHERITE_BARREL_ITEM = ITEMS.register("netherite_barrel", () -> new BarrelBlockItem(NETHERITE_BARREL.get(), blockItemProperties().fireResistant()));
 
 	public static final List<Supplier<BarrelBlock>> BARRELS = List.of(
 			BARREL, COPPER_BARREL, IRON_BARREL, GOLD_BARREL, DIAMOND_BARREL, NETHERITE_BARREL
@@ -110,12 +117,12 @@ public class ModBlocks {
 			RegistryRegistrationContext.blockProperties().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD)));
 	public static final Supplier<BarrelBlock> LIMITED_NETHERITE_BARREL_1 = BLOCKS.register("limited_netherite_barrel_1", () -> new LimitedBarrelBlock(1, Config.SERVER.netheriteLimitedBarrel1.baseSlotLimitMultiplier, Config.SERVER.netheriteLimitedBarrel1.upgradeSlotCount,
 			RegistryRegistrationContext.blockProperties().mapColor(MapColor.WOOD).strength(2.5F, 1200).sound(SoundType.WOOD)));
-	public static final Supplier<BlockItem> LIMITED_BARREL_1_ITEM = ITEMS.register("limited_barrel_1", () -> new LimitedBarrelBlockItem(LIMITED_BARREL_1.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> LIMITED_IRON_BARREL_1_ITEM = ITEMS.register("limited_iron_barrel_1", () -> new LimitedBarrelBlockItem(LIMITED_IRON_BARREL_1.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> LIMITED_COPPER_BARREL_1_ITEM = ITEMS.register("limited_copper_barrel_1", () -> new LimitedBarrelBlockItem(LIMITED_COPPER_BARREL_1.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> LIMITED_GOLD_BARREL_1_ITEM = ITEMS.register("limited_gold_barrel_1", () -> new LimitedBarrelBlockItem(LIMITED_GOLD_BARREL_1.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> LIMITED_DIAMOND_BARREL_1_ITEM = ITEMS.register("limited_diamond_barrel_1", () -> new LimitedBarrelBlockItem(LIMITED_DIAMOND_BARREL_1.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> LIMITED_NETHERITE_BARREL_1_ITEM = ITEMS.register("limited_netherite_barrel_1", () -> new LimitedBarrelBlockItem(LIMITED_NETHERITE_BARREL_1.get(), RegistryRegistrationContext.itemProperties().fireResistant()));
+	public static final Supplier<BlockItem> LIMITED_BARREL_1_ITEM = ITEMS.register("limited_barrel_1", () -> new LimitedBarrelBlockItem(LIMITED_BARREL_1.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> LIMITED_IRON_BARREL_1_ITEM = ITEMS.register("limited_iron_barrel_1", () -> new LimitedBarrelBlockItem(LIMITED_IRON_BARREL_1.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> LIMITED_COPPER_BARREL_1_ITEM = ITEMS.register("limited_copper_barrel_1", () -> new LimitedBarrelBlockItem(LIMITED_COPPER_BARREL_1.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> LIMITED_GOLD_BARREL_1_ITEM = ITEMS.register("limited_gold_barrel_1", () -> new LimitedBarrelBlockItem(LIMITED_GOLD_BARREL_1.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> LIMITED_DIAMOND_BARREL_1_ITEM = ITEMS.register("limited_diamond_barrel_1", () -> new LimitedBarrelBlockItem(LIMITED_DIAMOND_BARREL_1.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> LIMITED_NETHERITE_BARREL_1_ITEM = ITEMS.register("limited_netherite_barrel_1", () -> new LimitedBarrelBlockItem(LIMITED_NETHERITE_BARREL_1.get(), blockItemProperties().fireResistant()));
 
 	public static final Supplier<BarrelBlock> LIMITED_BARREL_2 = BLOCKS.register("limited_barrel_2", () -> new LimitedBarrelBlock(2, Config.SERVER.limitedBarrel2.baseSlotLimitMultiplier, Config.SERVER.limitedBarrel2.upgradeSlotCount,
 			RegistryRegistrationContext.blockProperties().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD)));
@@ -129,12 +136,12 @@ public class ModBlocks {
 			RegistryRegistrationContext.blockProperties().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD)));
 	public static final Supplier<BarrelBlock> LIMITED_NETHERITE_BARREL_2 = BLOCKS.register("limited_netherite_barrel_2", () -> new LimitedBarrelBlock(2, Config.SERVER.netheriteLimitedBarrel2.baseSlotLimitMultiplier, Config.SERVER.netheriteLimitedBarrel2.upgradeSlotCount,
 			RegistryRegistrationContext.blockProperties().mapColor(MapColor.WOOD).strength(2.5F, 1200).sound(SoundType.WOOD)));
-	public static final Supplier<BlockItem> LIMITED_BARREL_2_ITEM = ITEMS.register("limited_barrel_2", () -> new LimitedBarrelBlockItem(LIMITED_BARREL_2.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> LIMITED_COPPER_BARREL_2_ITEM = ITEMS.register("limited_copper_barrel_2", () -> new LimitedBarrelBlockItem(LIMITED_COPPER_BARREL_2.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> LIMITED_IRON_BARREL_2_ITEM = ITEMS.register("limited_iron_barrel_2", () -> new LimitedBarrelBlockItem(LIMITED_IRON_BARREL_2.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> LIMITED_GOLD_BARREL_2_ITEM = ITEMS.register("limited_gold_barrel_2", () -> new LimitedBarrelBlockItem(LIMITED_GOLD_BARREL_2.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> LIMITED_DIAMOND_BARREL_2_ITEM = ITEMS.register("limited_diamond_barrel_2", () -> new LimitedBarrelBlockItem(LIMITED_DIAMOND_BARREL_2.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> LIMITED_NETHERITE_BARREL_2_ITEM = ITEMS.register("limited_netherite_barrel_2", () -> new LimitedBarrelBlockItem(LIMITED_NETHERITE_BARREL_2.get(), RegistryRegistrationContext.itemProperties().fireResistant()));
+	public static final Supplier<BlockItem> LIMITED_BARREL_2_ITEM = ITEMS.register("limited_barrel_2", () -> new LimitedBarrelBlockItem(LIMITED_BARREL_2.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> LIMITED_COPPER_BARREL_2_ITEM = ITEMS.register("limited_copper_barrel_2", () -> new LimitedBarrelBlockItem(LIMITED_COPPER_BARREL_2.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> LIMITED_IRON_BARREL_2_ITEM = ITEMS.register("limited_iron_barrel_2", () -> new LimitedBarrelBlockItem(LIMITED_IRON_BARREL_2.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> LIMITED_GOLD_BARREL_2_ITEM = ITEMS.register("limited_gold_barrel_2", () -> new LimitedBarrelBlockItem(LIMITED_GOLD_BARREL_2.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> LIMITED_DIAMOND_BARREL_2_ITEM = ITEMS.register("limited_diamond_barrel_2", () -> new LimitedBarrelBlockItem(LIMITED_DIAMOND_BARREL_2.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> LIMITED_NETHERITE_BARREL_2_ITEM = ITEMS.register("limited_netherite_barrel_2", () -> new LimitedBarrelBlockItem(LIMITED_NETHERITE_BARREL_2.get(), blockItemProperties().fireResistant()));
 
 	public static final Supplier<BarrelBlock> LIMITED_BARREL_3 = BLOCKS.register("limited_barrel_3", () -> new LimitedBarrelBlock(3, Config.SERVER.limitedBarrel3.baseSlotLimitMultiplier, Config.SERVER.limitedBarrel3.upgradeSlotCount,
 			RegistryRegistrationContext.blockProperties().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD)));
@@ -148,12 +155,12 @@ public class ModBlocks {
 			RegistryRegistrationContext.blockProperties().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD)));
 	public static final Supplier<BarrelBlock> LIMITED_NETHERITE_BARREL_3 = BLOCKS.register("limited_netherite_barrel_3", () -> new LimitedBarrelBlock(3, Config.SERVER.netheriteLimitedBarrel3.baseSlotLimitMultiplier, Config.SERVER.netheriteLimitedBarrel3.upgradeSlotCount,
 			RegistryRegistrationContext.blockProperties().mapColor(MapColor.WOOD).strength(2.5F, 1200).sound(SoundType.WOOD)));
-	public static final Supplier<BlockItem> LIMITED_BARREL_3_ITEM = ITEMS.register("limited_barrel_3", () -> new LimitedBarrelBlockItem(LIMITED_BARREL_3.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> LIMITED_COPPER_BARREL_3_ITEM = ITEMS.register("limited_copper_barrel_3", () -> new LimitedBarrelBlockItem(LIMITED_COPPER_BARREL_3.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> LIMITED_IRON_BARREL_3_ITEM = ITEMS.register("limited_iron_barrel_3", () -> new LimitedBarrelBlockItem(LIMITED_IRON_BARREL_3.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> LIMITED_GOLD_BARREL_3_ITEM = ITEMS.register("limited_gold_barrel_3", () -> new LimitedBarrelBlockItem(LIMITED_GOLD_BARREL_3.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> LIMITED_DIAMOND_BARREL_3_ITEM = ITEMS.register("limited_diamond_barrel_3", () -> new LimitedBarrelBlockItem(LIMITED_DIAMOND_BARREL_3.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> LIMITED_NETHERITE_BARREL_3_ITEM = ITEMS.register("limited_netherite_barrel_3", () -> new LimitedBarrelBlockItem(LIMITED_NETHERITE_BARREL_3.get(), RegistryRegistrationContext.itemProperties().fireResistant()));
+	public static final Supplier<BlockItem> LIMITED_BARREL_3_ITEM = ITEMS.register("limited_barrel_3", () -> new LimitedBarrelBlockItem(LIMITED_BARREL_3.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> LIMITED_COPPER_BARREL_3_ITEM = ITEMS.register("limited_copper_barrel_3", () -> new LimitedBarrelBlockItem(LIMITED_COPPER_BARREL_3.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> LIMITED_IRON_BARREL_3_ITEM = ITEMS.register("limited_iron_barrel_3", () -> new LimitedBarrelBlockItem(LIMITED_IRON_BARREL_3.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> LIMITED_GOLD_BARREL_3_ITEM = ITEMS.register("limited_gold_barrel_3", () -> new LimitedBarrelBlockItem(LIMITED_GOLD_BARREL_3.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> LIMITED_DIAMOND_BARREL_3_ITEM = ITEMS.register("limited_diamond_barrel_3", () -> new LimitedBarrelBlockItem(LIMITED_DIAMOND_BARREL_3.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> LIMITED_NETHERITE_BARREL_3_ITEM = ITEMS.register("limited_netherite_barrel_3", () -> new LimitedBarrelBlockItem(LIMITED_NETHERITE_BARREL_3.get(), blockItemProperties().fireResistant()));
 
 	public static final Supplier<BarrelBlock> LIMITED_BARREL_4 = BLOCKS.register("limited_barrel_4", () -> new LimitedBarrelBlock(4, Config.SERVER.limitedBarrel4.baseSlotLimitMultiplier, Config.SERVER.limitedBarrel4.upgradeSlotCount,
 			RegistryRegistrationContext.blockProperties().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD)));
@@ -167,12 +174,12 @@ public class ModBlocks {
 			RegistryRegistrationContext.blockProperties().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD)));
 	public static final Supplier<BarrelBlock> LIMITED_NETHERITE_BARREL_4 = BLOCKS.register("limited_netherite_barrel_4", () -> new LimitedBarrelBlock(4, Config.SERVER.netheriteLimitedBarrel4.baseSlotLimitMultiplier, Config.SERVER.netheriteLimitedBarrel4.upgradeSlotCount,
 			RegistryRegistrationContext.blockProperties().mapColor(MapColor.WOOD).strength(2.5F, 1200).sound(SoundType.WOOD)));
-	public static final Supplier<BlockItem> LIMITED_BARREL_4_ITEM = ITEMS.register("limited_barrel_4", () -> new LimitedBarrelBlockItem(LIMITED_BARREL_4.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> LIMITED_COPPER_BARREL_4_ITEM = ITEMS.register("limited_copper_barrel_4", () -> new LimitedBarrelBlockItem(LIMITED_COPPER_BARREL_4.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> LIMITED_IRON_BARREL_4_ITEM = ITEMS.register("limited_iron_barrel_4", () -> new LimitedBarrelBlockItem(LIMITED_IRON_BARREL_4.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> LIMITED_GOLD_BARREL_4_ITEM = ITEMS.register("limited_gold_barrel_4", () -> new LimitedBarrelBlockItem(LIMITED_GOLD_BARREL_4.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> LIMITED_DIAMOND_BARREL_4_ITEM = ITEMS.register("limited_diamond_barrel_4", () -> new LimitedBarrelBlockItem(LIMITED_DIAMOND_BARREL_4.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> LIMITED_NETHERITE_BARREL_4_ITEM = ITEMS.register("limited_netherite_barrel_4", () -> new LimitedBarrelBlockItem(LIMITED_NETHERITE_BARREL_4.get(), RegistryRegistrationContext.itemProperties().fireResistant()));
+	public static final Supplier<BlockItem> LIMITED_BARREL_4_ITEM = ITEMS.register("limited_barrel_4", () -> new LimitedBarrelBlockItem(LIMITED_BARREL_4.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> LIMITED_COPPER_BARREL_4_ITEM = ITEMS.register("limited_copper_barrel_4", () -> new LimitedBarrelBlockItem(LIMITED_COPPER_BARREL_4.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> LIMITED_IRON_BARREL_4_ITEM = ITEMS.register("limited_iron_barrel_4", () -> new LimitedBarrelBlockItem(LIMITED_IRON_BARREL_4.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> LIMITED_GOLD_BARREL_4_ITEM = ITEMS.register("limited_gold_barrel_4", () -> new LimitedBarrelBlockItem(LIMITED_GOLD_BARREL_4.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> LIMITED_DIAMOND_BARREL_4_ITEM = ITEMS.register("limited_diamond_barrel_4", () -> new LimitedBarrelBlockItem(LIMITED_DIAMOND_BARREL_4.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> LIMITED_NETHERITE_BARREL_4_ITEM = ITEMS.register("limited_netherite_barrel_4", () -> new LimitedBarrelBlockItem(LIMITED_NETHERITE_BARREL_4.get(), blockItemProperties().fireResistant()));
 
 	public static final List<Supplier<BarrelBlock>> LIMITED_BARRELS = List.of(
 			LIMITED_BARREL_1, LIMITED_COPPER_BARREL_1, LIMITED_IRON_BARREL_1, LIMITED_GOLD_BARREL_1, LIMITED_DIAMOND_BARREL_1, LIMITED_NETHERITE_BARREL_1,
@@ -197,12 +204,12 @@ public class ModBlocks {
 	public static final Supplier<ChestBlock> GOLD_CHEST = BLOCKS.register("gold_chest", () -> new ChestBlock(Config.SERVER.goldChest.inventorySlotCount, Config.SERVER.goldChest.upgradeSlotCount));
 	public static final Supplier<ChestBlock> DIAMOND_CHEST = BLOCKS.register("diamond_chest", () -> new ChestBlock(Config.SERVER.diamondChest.inventorySlotCount, Config.SERVER.diamondChest.upgradeSlotCount));
 	public static final Supplier<ChestBlock> NETHERITE_CHEST = BLOCKS.register("netherite_chest", () -> new ChestBlock(Config.SERVER.netheriteChest.inventorySlotCount, Config.SERVER.netheriteChest.upgradeSlotCount, 1200));
-	public static final Supplier<BlockItem> CHEST_ITEM = ITEMS.register(CHEST_REG_NAME, () -> new ChestBlockItem(CHEST.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> COPPER_CHEST_ITEM = ITEMS.register("copper_chest", () -> new ChestBlockItem(COPPER_CHEST.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> IRON_CHEST_ITEM = ITEMS.register("iron_chest", () -> new ChestBlockItem(IRON_CHEST.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> GOLD_CHEST_ITEM = ITEMS.register("gold_chest", () -> new ChestBlockItem(GOLD_CHEST.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> DIAMOND_CHEST_ITEM = ITEMS.register("diamond_chest", () -> new ChestBlockItem(DIAMOND_CHEST.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> NETHERITE_CHEST_ITEM = ITEMS.register("netherite_chest", () -> new ChestBlockItem(NETHERITE_CHEST.get(), RegistryRegistrationContext.itemProperties().fireResistant()));
+	public static final Supplier<BlockItem> CHEST_ITEM = ITEMS.register(CHEST_REG_NAME, () -> new ChestBlockItem(CHEST.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> COPPER_CHEST_ITEM = ITEMS.register("copper_chest", () -> new ChestBlockItem(COPPER_CHEST.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> IRON_CHEST_ITEM = ITEMS.register("iron_chest", () -> new ChestBlockItem(IRON_CHEST.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> GOLD_CHEST_ITEM = ITEMS.register("gold_chest", () -> new ChestBlockItem(GOLD_CHEST.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> DIAMOND_CHEST_ITEM = ITEMS.register("diamond_chest", () -> new ChestBlockItem(DIAMOND_CHEST.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> NETHERITE_CHEST_ITEM = ITEMS.register("netherite_chest", () -> new ChestBlockItem(NETHERITE_CHEST.get(), blockItemProperties().fireResistant()));
 
 	public static final List<Supplier<ChestBlock>> CHESTS = List.of(
 			CHEST, COPPER_CHEST, IRON_CHEST, GOLD_CHEST, DIAMOND_CHEST, NETHERITE_CHEST
@@ -221,12 +228,12 @@ public class ModBlocks {
 	public static final Supplier<ShulkerBoxBlock> GOLD_SHULKER_BOX = BLOCKS.register("gold_shulker_box", () -> new ShulkerBoxBlock(Config.SERVER.goldShulkerBox.inventorySlotCount, Config.SERVER.goldShulkerBox.upgradeSlotCount));
 	public static final Supplier<ShulkerBoxBlock> DIAMOND_SHULKER_BOX = BLOCKS.register("diamond_shulker_box", () -> new ShulkerBoxBlock(Config.SERVER.diamondShulkerBox.inventorySlotCount, Config.SERVER.diamondShulkerBox.upgradeSlotCount));
 	public static final Supplier<ShulkerBoxBlock> NETHERITE_SHULKER_BOX = BLOCKS.register("netherite_shulker_box", () -> new ShulkerBoxBlock(Config.SERVER.netheriteShulkerBox.inventorySlotCount, Config.SERVER.netheriteShulkerBox.upgradeSlotCount, 1200));
-	public static final Supplier<BlockItem> SHULKER_BOX_ITEM = ITEMS.register(SHULKER_BOX_REG_NAME, () -> new ShulkerBoxItem(SHULKER_BOX.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> COPPER_SHULKER_BOX_ITEM = ITEMS.register("copper_shulker_box", () -> new ShulkerBoxItem(COPPER_SHULKER_BOX.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> IRON_SHULKER_BOX_ITEM = ITEMS.register("iron_shulker_box", () -> new ShulkerBoxItem(IRON_SHULKER_BOX.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> GOLD_SHULKER_BOX_ITEM = ITEMS.register("gold_shulker_box", () -> new ShulkerBoxItem(GOLD_SHULKER_BOX.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> DIAMOND_SHULKER_BOX_ITEM = ITEMS.register("diamond_shulker_box", () -> new ShulkerBoxItem(DIAMOND_SHULKER_BOX.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> NETHERITE_SHULKER_BOX_ITEM = ITEMS.register("netherite_shulker_box", () -> new ShulkerBoxItem(NETHERITE_SHULKER_BOX.get(), RegistryRegistrationContext.itemProperties().stacksTo(1).fireResistant()));
+	public static final Supplier<BlockItem> SHULKER_BOX_ITEM = ITEMS.register(SHULKER_BOX_REG_NAME, () -> new ShulkerBoxItem(SHULKER_BOX.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> COPPER_SHULKER_BOX_ITEM = ITEMS.register("copper_shulker_box", () -> new ShulkerBoxItem(COPPER_SHULKER_BOX.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> IRON_SHULKER_BOX_ITEM = ITEMS.register("iron_shulker_box", () -> new ShulkerBoxItem(IRON_SHULKER_BOX.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> GOLD_SHULKER_BOX_ITEM = ITEMS.register("gold_shulker_box", () -> new ShulkerBoxItem(GOLD_SHULKER_BOX.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> DIAMOND_SHULKER_BOX_ITEM = ITEMS.register("diamond_shulker_box", () -> new ShulkerBoxItem(DIAMOND_SHULKER_BOX.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> NETHERITE_SHULKER_BOX_ITEM = ITEMS.register("netherite_shulker_box", () -> new ShulkerBoxItem(NETHERITE_SHULKER_BOX.get(), blockItemProperties().stacksTo(1).fireResistant()));
 
 	public static final List<Supplier<ShulkerBoxBlock>> SHULKER_BOXES = List.of(
 			SHULKER_BOX, COPPER_SHULKER_BOX, IRON_SHULKER_BOX, GOLD_SHULKER_BOX, DIAMOND_SHULKER_BOX, NETHERITE_SHULKER_BOX
@@ -243,8 +250,8 @@ public class ModBlocks {
 	public static final Supplier<ControllerBlock> CONTROLLER = BLOCKS.register(CONTROLLER_REG_NAME, ControllerBlock::new);
 	private static final String STORAGE_LINK_REG_NAME = "storage_link";
 	public static final Supplier<StorageLinkBlock> STORAGE_LINK = BLOCKS.register(STORAGE_LINK_REG_NAME, StorageLinkBlock::new);
-	public static final DeferredHolder<Item, BlockItem> CONTROLLER_ITEM = ITEMS.register(CONTROLLER_REG_NAME, () -> new BlockItemBase(CONTROLLER.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> STORAGE_LINK_ITEM = ITEMS.register(STORAGE_LINK_REG_NAME, () -> new BlockItemBase(STORAGE_LINK.get(), RegistryRegistrationContext.itemProperties()));
+	public static final DeferredHolder<Item, BlockItem> CONTROLLER_ITEM = ITEMS.register(CONTROLLER_REG_NAME, () -> new BlockItemBase(CONTROLLER.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> STORAGE_LINK_ITEM = ITEMS.register(STORAGE_LINK_REG_NAME, () -> new BlockItemBase(STORAGE_LINK.get(), blockItemProperties()));
 	public static final String STORAGE_IO_REG_NAME = "storage_io";
 	public static final Supplier<StorageIOBlock> STORAGE_IO = BLOCKS.register(STORAGE_IO_REG_NAME, StorageIOBlock::new);
 	public static final String STORAGE_INPUT_REG_NAME = "storage_input";
@@ -262,9 +269,9 @@ public class ModBlocks {
 		}
 	});
 
-	public static final Supplier<BlockItem> STORAGE_IO_ITEM = ITEMS.register(STORAGE_IO_REG_NAME, () -> new BlockItemBase(STORAGE_IO.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> STORAGE_INPUT_ITEM = ITEMS.register(STORAGE_INPUT_REG_NAME, () -> new BlockItemBase(STORAGE_INPUT.get(), RegistryRegistrationContext.itemProperties()));
-	public static final Supplier<BlockItem> STORAGE_OUTPUT_ITEM = ITEMS.register(STORAGE_OUTPUT_REG_NAME, () -> new BlockItemBase(STORAGE_OUTPUT.get(), RegistryRegistrationContext.itemProperties()));
+	public static final Supplier<BlockItem> STORAGE_IO_ITEM = ITEMS.register(STORAGE_IO_REG_NAME, () -> new BlockItemBase(STORAGE_IO.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> STORAGE_INPUT_ITEM = ITEMS.register(STORAGE_INPUT_REG_NAME, () -> new BlockItemBase(STORAGE_INPUT.get(), blockItemProperties()));
+	public static final Supplier<BlockItem> STORAGE_OUTPUT_ITEM = ITEMS.register(STORAGE_OUTPUT_REG_NAME, () -> new BlockItemBase(STORAGE_OUTPUT.get(), blockItemProperties()));
 
 	public static final Supplier<BlockItem>[] WOODEN_STORAGE_INGREDIENT_ITEMS = new Supplier[] {
 			CONTROLLER_ITEM, STORAGE_IO_ITEM, STORAGE_INPUT_ITEM, STORAGE_OUTPUT_ITEM
@@ -272,7 +279,7 @@ public class ModBlocks {
 
 	public static final Supplier<DecorationTableBlock> DECORATION_TABLE = BLOCKS.register("decoration_table", DecorationTableBlock::new);
 
-	public static final Supplier<BlockItem> DECORATION_TABLE_ITEM = ITEMS.register("decoration_table", () -> new BlockItemBase(DECORATION_TABLE.get(), RegistryRegistrationContext.itemProperties()));
+	public static final Supplier<BlockItem> DECORATION_TABLE_ITEM = ITEMS.register("decoration_table", () -> new BlockItemBase(DECORATION_TABLE.get(), blockItemProperties()));
 
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

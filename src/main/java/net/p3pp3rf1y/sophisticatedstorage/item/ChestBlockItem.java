@@ -7,7 +7,7 @@ import net.p3pp3rf1y.sophisticatedstorage.init.ModDataComponents;
 
 public class ChestBlockItem extends WoodStorageBlockItem {
 	public ChestBlockItem(Block block) {
-		this(block, RegistryRegistrationContext.itemProperties());
+		this(block, RegistryRegistrationContext.itemProperties().useBlockDescriptionPrefix());
 	}
 
 	public ChestBlockItem(Block block, Properties properties) {
