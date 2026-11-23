@@ -29,6 +29,9 @@
         "jei_mod_plugin": [
             "net.p3pp3rf1y.sophisticatedstorage.compat.jei.StoragePlugin"
         ],
+        "modmenu": [
+            "net.p3pp3rf1y.sophisticatedstorage.client.ModMenuIntegration"
+        ],
         "rei_common": [
             "net.p3pp3rf1y.sophisticatedstorage.compat.rei.REIServerCompat"
         ],

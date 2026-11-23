@@ -351,6 +351,7 @@ public abstract class BarrelUnbakedModelBase implements UnbakedModel {
 			Identifier parentLocation = null;
 			if (modelContents.has("parent")) {
 				parentLocation = Identifier.parse(modelContents.get("parent").getAsString());
+				ModelDependencyRegistry.record(parentLocation);
 			}
 
 			Map<BarrelModelPart, BarrelModelPartDefinition> modelParts = readModelParts(modelContents, "model_parts");
@@ -404,7 +405,11 @@ public abstract class BarrelUnbakedModelBase implements UnbakedModel {
 				JsonObject dynamicPartsJson = modelContents.getAsJsonObject("dynamic_part_models");
 				for (Map.Entry<String, JsonElement> entry : dynamicPartsJson.entrySet()) {
 					DynamicBarrelBakingData.DynamicPart.getByNameOptional(entry.getKey())
-							.ifPresent(part -> dynamicPartModels.put(part, Identifier.parse(entry.getValue().getAsString())));
+							.ifPresent(part -> {
+								Identifier modelLocation = Identifier.parse(entry.getValue().getAsString());
+								ModelDependencyRegistry.record(modelLocation);
+								dynamicPartModels.put(part, modelLocation);
+							});
 				}
 			}
 			return dynamicPartModels;
@@ -479,6 +484,7 @@ public abstract class BarrelUnbakedModelBase implements UnbakedModel {
 			Identifier modelLocation = null;
 			if (json.has("model")) {
 				modelLocation = Identifier.parse(json.get("model").getAsString());
+				ModelDependencyRegistry.record(modelLocation);
 			}
 			Map<String, Material> textures = new ConcurrentHashMap<>();
 			if (json.has("textures")) {
@@ -540,6 +546,7 @@ public abstract class BarrelUnbakedModelBase implements UnbakedModel {
 		@Override
 		public void resolveDependencies(ResolvableModel.Resolver resolver) {
 			resolver.markDependency(variant.modelLocation());
+			ModelDependencyRegistry.markAll(resolver);
 		}
 
 		@Override

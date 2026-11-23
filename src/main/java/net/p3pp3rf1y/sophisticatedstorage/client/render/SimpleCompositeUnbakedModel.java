@@ -10,6 +10,7 @@ import com.mojang.datafixers.util.Either;
 import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelDebugName;
+import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.client.resources.model.ResolvedModel;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.client.resources.model.cuboid.CuboidModel;
@@ -26,7 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public class SimpleCompositeUnbakedModel implements UnbakedModel {
+public class SimpleCompositeUnbakedModel implements UnbakedModel, ResolvableModel {
 	private final ImmutableMap<String, Either<Identifier, UnbakedModel>> children;
 	@Nullable
 	private final Identifier parent;
@@ -57,6 +58,25 @@ public class SimpleCompositeUnbakedModel implements UnbakedModel {
 
 	public Map<String, Either<Identifier, UnbakedModel>> children() {
 		return children;
+	}
+
+	@Override
+	public void resolveDependencies(ResolvableModel.Resolver resolver) {
+		if (parent != null) {
+			resolver.markDependency(parent);
+		}
+
+		children.forEach((key, child) -> child
+				.ifLeft(resolver::markDependency)
+				.ifRight(inlineModel -> {
+					Identifier inlineParent = inlineModel.parent();
+					if (inlineParent != null) {
+						resolver.markDependency(inlineParent);
+					}
+					if (inlineModel instanceof ResolvableModel resolvableModel) {
+						resolvableModel.resolveDependencies(resolver);
+					}
+				}));
 	}
 
 	private static class SimpleCompositeUnbakedGeometry implements UnbakedGeometry {
@@ -116,6 +136,7 @@ public class SimpleCompositeUnbakedModel implements UnbakedModel {
 			}
 
 			Identifier parent = jsonObject.has("parent") ? Identifier.parse(jsonObject.get("parent").getAsString()) : null;
+			ModelDependencyRegistry.record(parent);
 			TextureSlots.Data.Builder textures = new TextureSlots.Data.Builder();
 			if (jsonObject.has("textures")) {
 				JsonObject texturesJson = jsonObject.getAsJsonObject("textures");
@@ -143,8 +164,16 @@ public class SimpleCompositeUnbakedModel implements UnbakedModel {
 				for (Map.Entry<String, JsonElement> entry : childrenJsonObject.entrySet()) {
 					JsonElement jsonElement = entry.getValue();
 					Either<Identifier, UnbakedModel> child = switch (jsonElement) {
-						case JsonPrimitive reference -> Either.left(Identifier.parse(reference.getAsString()));
-						case JsonObject inline -> Either.right((UnbakedModel) context.deserialize(inline, UnbakedModel.class));
+						case JsonPrimitive reference -> {
+							Identifier referenceLocation = Identifier.parse(reference.getAsString());
+							ModelDependencyRegistry.record(referenceLocation);
+							yield Either.left(referenceLocation);
+						}
+						case JsonObject inline -> {
+							UnbakedModel inlineModel = context.deserialize(inline, UnbakedModel.class);
+							ModelDependencyRegistry.record(inlineModel.parent());
+							yield Either.right(inlineModel);
+						}
 						default -> throw new IllegalArgumentException("Invalid composite child " + entry.getKey());
 					};
 

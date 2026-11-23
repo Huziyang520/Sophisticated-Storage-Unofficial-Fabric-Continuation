@@ -153,6 +153,7 @@ public record BarrelItemModel(BarrelBlockStateModelBase model, @Nullable BarrelB
 			if (flatTopModel != null) {
 				resolver.markDependency(flatTopModel);
 			}
+			ModelDependencyRegistry.markAll(resolver);
 		}
 	}
 }

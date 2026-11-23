@@ -80,9 +80,6 @@ public class TierUpgradeRecipesMaker {
 				for (int slot = 0; slot < fullIngredients.size(); slot++) {
 					Optional<Ingredient> optionalIngredient = fullIngredients.get(slot);
 					if (optionalIngredient.isEmpty()) {
-						if (isShapedRecipe) {
-							ingredientsCopy.add(Ingredient.of());
-						}
 						continue;
 					}
 					Ingredient ingredient = optionalIngredient.get();
