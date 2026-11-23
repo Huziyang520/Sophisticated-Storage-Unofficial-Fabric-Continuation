@@ -3,8 +3,9 @@ package net.p3pp3rf1y.sophisticatedstorage.item;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.p3pp3rf1y.sophisticatedcore.extensions.component.SophisticatedDataComponentHolder;
 import net.p3pp3rf1y.sophisticatedcore.init.ModCoreDataComponents;
 import net.p3pp3rf1y.sophisticatedcore.util.BlockItemBase;
@@ -23,11 +24,11 @@ public class StorageBlockItem extends BlockItemBase implements ITintableBlockIte
 	}
 
 	public static Optional<CompoundTag> getEntityWrapperTagFromStack(SophisticatedDataComponentHolder componentHolder) {
-		CustomData customData = componentHolder.sophisticatedCore_get(() -> DataComponents.BLOCK_ENTITY_DATA);
+		TypedEntityData<BlockEntityType<?>> customData = componentHolder.sophisticatedCore_get(() -> DataComponents.BLOCK_ENTITY_DATA);
 		if (customData == null) {
 			return Optional.empty();
 		}
-		return customData.copyTag().getCompound(STORAGE_WRAPPER_TAG);
+		return customData.copyTagWithoutId().getCompound(STORAGE_WRAPPER_TAG);
 	}
 
 	public static Optional<Integer> getMainColorFromComponentHolder(SophisticatedDataComponentHolder componentHolder) {

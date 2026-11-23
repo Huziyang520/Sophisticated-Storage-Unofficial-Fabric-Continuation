@@ -10,7 +10,7 @@
       "conditions": {
         "items": [
           {
-            "items": "#c:slime_balls"
+            "items": "minecraft:slime_ball"
           }
         ]
       },
@@ -18,7 +18,16 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "sophisticatedstorage:packing_tape"
+        "recipes": {
+          "type": "minecraft:crafting_shapeless",
+          "ingredients": [
+            "#c:slime_balls",
+            "minecraft:paper"
+          ],
+          "result": {
+            "id": "sophisticatedstorage:packing_tape"
+          }
+        }
       },
       "trigger": "minecraft:recipe_unlocked"
     }

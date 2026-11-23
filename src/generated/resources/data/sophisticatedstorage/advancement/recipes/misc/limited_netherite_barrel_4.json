@@ -1,10 +1,4 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "sophisticatedcore:item_enabled",
-      "itemRegistryName": "sophisticatedstorage:limited_netherite_barrel_4"
-    }
-  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_limited_diamond_barrel_4": {
@@ -19,7 +13,16 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "sophisticatedstorage:limited_netherite_barrel_4"
+        "recipes": {
+          "type": "minecraft:crafting_shapeless",
+          "ingredients": [
+            "sophisticatedstorage:limited_diamond_barrel_4",
+            "#c:ingots/netherite"
+          ],
+          "result": {
+            "id": "sophisticatedstorage:limited_netherite_barrel_4"
+          }
+        }
       },
       "trigger": "minecraft:recipe_unlocked"
     }

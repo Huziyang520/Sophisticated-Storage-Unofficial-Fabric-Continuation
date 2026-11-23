@@ -1,10 +1,4 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "sophisticatedcore:item_enabled",
-      "itemRegistryName": "sophisticatedstorage:limited_iron_barrel_4"
-    }
-  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_limited_copper_barrel_4": {
@@ -19,7 +13,21 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "sophisticatedstorage:limited_iron_barrel_4_from_limited_copper_barrel_4"
+        "recipes": {
+          "type": "minecraft:crafting_shaped",
+          "key": {
+            "I": "#c:ingots/iron",
+            "S": "sophisticatedstorage:limited_copper_barrel_4"
+          },
+          "pattern": [
+            " I ",
+            "ISI",
+            " I "
+          ],
+          "result": {
+            "id": "sophisticatedstorage:limited_iron_barrel_4"
+          }
+        }
       },
       "trigger": "minecraft:recipe_unlocked"
     }

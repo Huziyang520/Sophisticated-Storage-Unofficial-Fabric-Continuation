@@ -6,7 +6,6 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "B": "sophisticatedstorage:upgrade_base",
     "I": "#c:ingots/iron",
@@ -19,7 +18,6 @@
     "RIR"
   ],
   "result": {
-    "count": 1,
     "id": "sophisticatedstorage:compression_upgrade"
   }
 }

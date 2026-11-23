@@ -6,7 +6,6 @@
     }
   ],
   "type": "sophisticatedstorage:storage_tier_upgrade",
-  "category": "misc",
   "key": {
     "D": "#c:gems/diamond",
     "S": "sophisticatedstorage:limited_gold_barrel_1"
@@ -17,7 +16,6 @@
     "DDD"
   ],
   "result": {
-    "count": 1,
     "id": "sophisticatedstorage:limited_diamond_barrel_1"
   }
 }

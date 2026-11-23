@@ -5,47 +5,32 @@ import com.google.common.cache.CacheBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.ItemTransform;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.core.BlockPos;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.resources.model.cuboid.ItemTransform;
 import net.minecraft.core.Direction;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.RandomSupport;
-import net.minecraft.world.level.levelgen.ThreadSafeLegacyRandomSource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.VoxelShape;
-import net.p3pp3rf1y.sophisticatedcore.renderdata.RenderInfo;
-import net.p3pp3rf1y.sophisticatedstorage.block.StorageBlockBase;
-import net.p3pp3rf1y.sophisticatedstorage.block.StorageBlockEntity;
-import net.p3pp3rf1y.sophisticatedstorage.client.util.QuaternionHelper;
 import net.p3pp3rf1y.sophisticatedstorage.init.ModItems;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
 import java.util.concurrent.TimeUnit;
-import java.util.function.UnaryOperator;
 
 public class DisplayItemRenderer {
-	private static final ItemStack EMPTY_UPGRADE_STACK = new ItemStack(ModItems.UPGRADE_BASE.get());
-	public static final float SMALL_3D_ITEM_SCALE = 0.5f;
-	static final float BIG_2D_ITEM_SCALE = 0.5f;
-	static final float SMALL_2D_ITEM_SCALE = 0.25f;
+	private static final ItemStackRenderState EMPTY_UPGRADE_STACK = new ItemStackRenderState();
+	public static final float SMALL_BLOCK_ITEM_OFFSET = 0.5f;
+	public static final float SMALL_BLOCK_ITEM_SCALE = 0.5f;
+	static final float BIG_ITEM_SCALE = 0.5f;
+	static final float SMALL_ITEM_SCALE = 0.25f;
 	static final float UPGRADE_ITEM_SCALE = 0.125f;
-	private static final ItemStack INACCESSIBLE_SLOT_STACK = new ItemStack(ModItems.INACCESSIBLE_SLOT.get());
-	private static final RandomSource RAND = new ThreadSafeLegacyRandomSource(RandomSupport.generateUniqueSeed());
+	private static final double DISPLAY_ITEM_PIXEL_SIZE_DIVISOR = 15.95D;
+	private static final ItemStackRenderState INACCESSIBLE_SLOT_STACK = new ItemStackRenderState();
+	private static boolean helperStacksInitialized = false;
 	private final double yCenterTranslation;
 	private final Vec3 upgradesOffset;
 
@@ -54,52 +39,54 @@ public class DisplayItemRenderer {
 		this.upgradesOffset = upgradesOffset;
 	}
 
+	private static void initHelperStacks() {
+		if (helperStacksInitialized) {
+			return;
+		}
+		ItemModelResolver itemModelResolver = Minecraft.getInstance().getItemModelResolver();
+		itemModelResolver.updateForTopItem(EMPTY_UPGRADE_STACK, new ItemStack(ModItems.UPGRADE_BASE.get()), ItemDisplayContext.FIXED, null, null, 0);
+		itemModelResolver.updateForTopItem(INACCESSIBLE_SLOT_STACK, new ItemStack(ModItems.INACCESSIBLE_SLOT.get()), ItemDisplayContext.FIXED, null, null, 0);
+		helperStacksInitialized = true;
+	}
+
 	private static final Cache<Integer, Double> ITEM_HASHCODE_OFFSETS = CacheBuilder.newBuilder().expireAfterAccess(30L, TimeUnit.MINUTES).build();
 
-	public void renderDisplayItem(StorageBlockEntity blockEntity, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
-		blockEntity.getStorageWrapper().getRenderInfo().getItemDisplayRenderInfo().getDisplayItem().ifPresent(displayItem ->
-				renderDisplayItem(poseStack, bufferSource, packedLight, packedOverlay, displayItem));
+	static boolean isGui3d(ItemStackRenderState renderState) {
+		AABB.Builder builder = new AABB.Builder();
+		renderState.visitExtents(builder::include);
+		return builder.isDefined() && builder.build().getZsize() > 0.0625F;
 	}
 
-	public void renderDisplayItem(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, RenderInfo.DisplayItem displayItem) {
-		renderSingleItem(poseStack, bufferSource, packedLight, packedOverlay, Minecraft.getInstance(), false, 0, 1, displayItem.getItem(), displayItem.getRotation());
+	public void submitDisplayItem(SubmitNodeCollector submitNodeCollector, PoseStack poseStack, int packedLight, int packedOverlay,
+			StorageRenderState.DisplayItemInfo displayItemInfo) {
+		submitSingleItem(submitNodeCollector, poseStack, packedLight, packedOverlay, 1, displayItemInfo.item(), displayItemInfo.index(),
+				displayItemInfo.itemOffset(), displayItemInfo.rotation(), displayItemInfo.isBlockItem());
 	}
 
-	public void renderDisplayItems(StorageBlockEntity blockEntity, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, boolean renderOnlyCustom) {
-		RenderInfo.ItemDisplayRenderInfo itemDisplayRenderInfo = blockEntity.getStorageWrapper().getRenderInfo().getItemDisplayRenderInfo();
-		List<RenderInfo.DisplayItem> displayItems = itemDisplayRenderInfo.getDisplayItems();
-		List<Integer> inaccessibleSlots = itemDisplayRenderInfo.getInaccessibleSlots();
-		if (displayItems.isEmpty() && inaccessibleSlots.isEmpty()) {
+	public void submitDisplayItems(SubmitNodeCollector submitNodeCollector, StorageRenderState storageRenderState, PoseStack poseStack, int packedOverlay) {
+		if (storageRenderState.displayItems.isEmpty() && storageRenderState.inaccessibleSlots.isEmpty()) {
 			return;
 		}
+		initHelperStacks();
 
-		BlockState blockState = blockEntity.getBlockState();
-		if (!(blockState.getBlock() instanceof StorageBlockBase storageBlock)) {
-			return;
-		}
-
-		Minecraft minecraft = Minecraft.getInstance();
-		int displayItemCount = storageBlock.getDisplayItemsCount(displayItems);
-		for (int displayItemIndex = 0; displayItemIndex < displayItemCount; displayItemIndex++) {
-			if (inaccessibleSlots.contains(displayItemIndex)) {
-				renderSingleItem(poseStack, bufferSource, packedLight, packedOverlay, minecraft, renderOnlyCustom, displayItemIndex, displayItemCount, INACCESSIBLE_SLOT_STACK, 0);
+		for (int displayItemIndex = 0; displayItemIndex < storageRenderState.displayItemSlots; displayItemIndex++) {
+			if (storageRenderState.inaccessibleSlots.contains(displayItemIndex)) {
+				submitSingleItem(submitNodeCollector, poseStack, storageRenderState.lightCoords, packedOverlay, storageRenderState.displayItemSlots,
+						INACCESSIBLE_SLOT_STACK, displayItemIndex);
 			}
 		}
-		int displayItemIndex = 0;
-		for (RenderInfo.DisplayItem displayItem : displayItems) {
-			renderSingleItem(poseStack, bufferSource, packedLight, packedOverlay, minecraft, renderOnlyCustom, storageBlock.hasFixedIndexDisplayItems() ? displayItem.getSlotIndex() : displayItemIndex, displayItemCount, displayItem.getItem(), displayItem.getRotation());
-			displayItemIndex++;
+		for (StorageRenderState.DisplayItemInfo displayItemInfo : storageRenderState.displayItems) {
+			submitSingleDisplayItem(submitNodeCollector, poseStack, storageRenderState.lightCoords, packedOverlay, displayItemInfo,
+					storageRenderState.displayItemSlots);
 		}
 	}
 
-	public void renderUpgradeItems(StorageBlockEntity blockEntity, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, boolean renderEmptySlots, boolean renderDisabledUpgradeDisplay) {
-		List<ItemStack> upgradeItems = blockEntity.getStorageWrapper().getRenderInfo().getUpgradeItems();
-
+	public void submitUpgradeItems(SubmitNodeCollector submitNodeCollector, StorageRenderState storageRenderState, PoseStack poseStack, int packedOverlay,
+			boolean renderEmptySlots) {
+		initHelperStacks();
 		poseStack.pushPose();
-
-		Minecraft minecraft = Minecraft.getInstance();
 		int i = 0;
-		for (ItemStack upgradeItem : upgradeItems) {
+		for (ItemStackRenderState upgradeItem : storageRenderState.upgradeItems) {
 			if (upgradeItem.isEmpty() && !renderEmptySlots) {
 				continue;
 			}
@@ -107,16 +94,12 @@ public class DisplayItemRenderer {
 			poseStack.pushPose();
 			poseStack.translate(1f - i * 2 / 16f - 1 / 16f + upgradesOffset.x(), 1 / 16f + upgradesOffset.y(), upgradesOffset.z());
 			poseStack.scale(UPGRADE_ITEM_SCALE, UPGRADE_ITEM_SCALE, UPGRADE_ITEM_SCALE);
-			ItemStack itemToRender = upgradeItem.isEmpty() ? EMPTY_UPGRADE_STACK : upgradeItem;
-			BakedModel itemModel = minecraft.getItemRenderer().getModel(itemToRender, null, minecraft.player, 0);
-			MultiBufferSource buffer = upgradeItem.isEmpty() ? TranslucentVertexConsumer.wrapBuffer(bufferSource, 128) : bufferSource;
-			minecraft.getItemRenderer().render(itemToRender, ItemDisplayContext.FIXED, false, poseStack, buffer, packedLight, packedOverlay, itemModel);
-			if (renderDisabledUpgradeDisplay) {
+			ItemStackRenderState itemToRender = upgradeItem.isEmpty() ? EMPTY_UPGRADE_STACK : upgradeItem;
+			itemToRender.submit(poseStack, submitNodeCollector, storageRenderState.lightCoords, packedOverlay, 0);
+			if (storageRenderState.showsDisabledUpgradeDisplay) {
 				poseStack.pushPose();
 				poseStack.translate(0, 0, -0.001f);
-				itemModel = minecraft.getItemRenderer().getModel(INACCESSIBLE_SLOT_STACK, null, minecraft.player, 0);
-				buffer = bufferSource;
-				minecraft.getItemRenderer().render(INACCESSIBLE_SLOT_STACK, ItemDisplayContext.FIXED, false, poseStack, buffer, packedLight, packedOverlay, itemModel);
+				INACCESSIBLE_SLOT_STACK.submit(poseStack, submitNodeCollector, storageRenderState.lightCoords, packedOverlay, 0);
 				poseStack.popPose();
 			}
 			poseStack.popPose();
@@ -126,183 +109,68 @@ public class DisplayItemRenderer {
 		poseStack.popPose();
 	}
 
-	private void renderSingleItem(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, Minecraft minecraft, boolean renderOnlyCustom, int displayItemIndex, int displayItemCount, ItemStack stack, int rotation) {
-		if (stack.isEmpty()) {
-			return;
-		}
-		BakedModel itemModel = minecraft.getItemRenderer().getModel(stack, null, minecraft.player, 0);
-		if (!itemModel.isCustomRenderer() && renderOnlyCustom) {
+	private void submitSingleDisplayItem(SubmitNodeCollector submitNodeCollector, PoseStack poseStack, int packedLight, int packedOverlay,
+			StorageRenderState.DisplayItemInfo displayItemInfo, int displayItemCount) {
+		submitSingleItem(submitNodeCollector, poseStack, packedLight, packedOverlay, displayItemCount, displayItemInfo.item(), displayItemInfo.index(),
+				displayItemInfo.itemOffset(), displayItemInfo.rotation(), displayItemInfo.isBlockItem());
+	}
+
+	private void submitSingleItem(SubmitNodeCollector submitNodeCollector, PoseStack poseStack, int packedLight, int packedOverlay, int displayItemCount,
+			ItemStackRenderState item, int displayItemIndex) {
+		submitSingleItem(submitNodeCollector, poseStack, packedLight, packedOverlay, displayItemCount, item, displayItemIndex, 0, 0, false);
+	}
+
+	private void submitSingleItem(SubmitNodeCollector submitNodeCollector, PoseStack poseStack, int packedLight, int packedOverlay, int displayItemCount,
+			ItemStackRenderState item, int displayItemIndex, float itemOffset, int rotation, boolean isBlockItem) {
+		if (item.isEmpty()) {
 			return;
 		}
 
-		float itemOffset = (float) getDisplayItemOffset(stack, itemModel, displayItemCount == 1 ? 1 : SMALL_3D_ITEM_SCALE);
+		float itemScale;
+		if (displayItemCount == 1) {
+			itemScale = isBlockItem && isGui3d(item) ? 1.0f : BIG_ITEM_SCALE;
+		} else {
+			itemScale = isBlockItem && isGui3d(item) ? SMALL_BLOCK_ITEM_SCALE : SMALL_ITEM_SCALE;
+		}
+
 		poseStack.pushPose();
 
 		Vector3f frontOffset = getDisplayItemIndexFrontOffset(displayItemIndex, displayItemCount, (float) yCenterTranslation);
 		poseStack.translate(frontOffset.x(), frontOffset.y(), -itemOffset);
-		poseStack.mulPose(Axis.ZP.rotationDegrees(rotation));
-
-		float itemScale;
-		if (displayItemCount == 1) {
-			itemScale = itemModel.isGui3d() ? 1.0f : BIG_2D_ITEM_SCALE;
-		} else {
-			itemScale = itemModel.isGui3d() ? SMALL_3D_ITEM_SCALE : SMALL_2D_ITEM_SCALE;
-		}
+		poseStack.rotate(Axis.ZP.rotationDegrees(rotation));
 		poseStack.scale(itemScale, itemScale, itemScale);
 
-		minecraft.getItemRenderer().render(stack, ItemDisplayContext.FIXED, false, poseStack, bufferSource, packedLight, packedOverlay, itemModel);
+		item.submit(poseStack, submitNodeCollector, packedLight, packedOverlay, 0);
 		poseStack.popPose();
 	}
 
-	public static double getDisplayItemOffset(ItemStack item, BakedModel itemModel, float additionalScale) {
+	public static double getDisplayItemOffset(ItemStack item, ItemStackRenderState itemStackRenderState, boolean isGui3d, float additionalScale) {
 		int hash = ItemStack.hashItemAndComponents(item) * 31 + Float.hashCode(additionalScale);
 		Double offset = ITEM_HASHCODE_OFFSETS.getIfPresent(hash);
 		if (offset != null) {
 			return offset;
 		}
-		offset = calculateDisplayItemOffset(item, itemModel, additionalScale);
+		offset = calculateDisplayItemOffset(item, itemStackRenderState, isGui3d, additionalScale);
 		ITEM_HASHCODE_OFFSETS.put(hash, offset);
 		return offset;
 	}
 
-	private static double calculateDisplayItemOffset(ItemStack item, BakedModel itemModel, float additionalScale) {
-		double itemOffset = 0;
-		if (itemModel.isGui3d() && item.getItem() instanceof BlockItem blockItem) {
-			Block block = blockItem.getBlock();
-			ClientLevel level = Minecraft.getInstance().level;
-			if (level != null) {
-				itemOffset = calculateOffsetFromModelOrShape(itemModel, block, level, additionalScale);
-			}
-		}
-		return itemOffset;
+	private static double calculateDisplayItemOffset(ItemStack item, ItemStackRenderState itemStackRenderState, boolean isGui3d, float additionalScale) {
+		return isGui3d && item.getItem() instanceof BlockItem ? calculateOffsetFromBoundingBox(itemStackRenderState, additionalScale) : 0;
 	}
 
-	private static double calculateOffsetFromModelOrShape(BakedModel itemModel, Block block, ClientLevel level, float additionalScale) {
-		if (itemModel.isCustomRenderer()) {
-			return transformBoundsCornersAndCalculateOffset(itemModel, getBoundsCornersFromShape(block, level), additionalScale);
-		} else {
-			return transformBoundsCornersAndCalculateOffset(itemModel, getBoundsCornersFromModel(itemModel), additionalScale);
-		}
+	private static double calculateOffsetFromBoundingBox(ItemStackRenderState itemStackRenderState, float additionalScale) {
+		AABB boundingBox = itemStackRenderState.getModelBoundingBox();
+		return ((2 / 15.95D) - boundingBox.maxZ) * additionalScale; // 15.95 because of z-fighting if displayed model had surface offset exactly 1
+		// pixel from the top most surface
 	}
 
-	@SuppressWarnings("deprecation")
-	private static double transformBoundsCornersAndCalculateOffset(BakedModel itemModel, Set<Vector3f> points, float additionalScale) {
-		ItemTransform transform = itemModel.getTransforms().getTransform(ItemDisplayContext.FIXED);
-		points = scalePoints(points, transform.scale);
-		points = rotatePoints(points, transform.rotation);
-		points = translatePoints(points, transform.translation);
-
-		float zScale = transform.scale.z();
-		return ((zScale * (2 / 15.95D)) - getMaxZ(points)) * additionalScale; //15.95 because of z-fighting if displayed model had surface offset exactly 1 pixel from the top most surface
+	public static double getDisplayItemPixelOffset(ItemStackRenderState itemStackRenderState, float additionalScale) {
+		return getFixedTransformScale(itemStackRenderState) * (1 / DISPLAY_ITEM_PIXEL_SIZE_DIVISOR) * additionalScale;
 	}
 
-	private static Set<Vector3f> getBoundsCornersFromShape(Block block, ClientLevel level) {
-		VoxelShape shape = block.defaultBlockState().getShape(level, BlockPos.ZERO, CollisionContext.empty());
-		return getCornerPointsRelativeToCenter(shape.bounds());
-	}
-
-	private static Set<Vector3f> getBoundsCornersFromModel(BakedModel itemModel) {
-		float minX = 2;
-		float minY = 2;
-		float minZ = 2;
-		float maxX = -2;
-		float maxY = -2;
-		float maxZ = -2;
-
-		for (Direction direction : Direction.values()) {
-			List<BakedQuad> quads = itemModel.getQuads(null, direction, RAND);
-			for (BakedQuad quad : quads) {
-				int i = 0;
-				int[] verts = quad.getVertices();
-				while (i + 2 < verts.length) {
-					float x = Float.intBitsToFloat(verts[i]);
-					float y = Float.intBitsToFloat(verts[i + 1]);
-					float z = Float.intBitsToFloat(verts[i + 2]);
-					minX = Math.min(minX, x);
-					maxX = Math.max(maxX, x);
-					minY = Math.min(minY, y);
-					maxY = Math.max(maxY, y);
-					minZ = Math.min(minZ, z);
-					maxZ = Math.max(maxZ, z);
-					i += 8;
-				}
-			}
-		}
-		List<BakedQuad> quads = itemModel.getQuads(null, null, RAND);
-		for (BakedQuad quad : quads) {
-			int i = 0;
-			int[] verts = quad.getVertices();
-			while (i + 2 < verts.length) {
-				float x = Float.intBitsToFloat(verts[i]);
-				float y = Float.intBitsToFloat(verts[i + 1]);
-				float z = Float.intBitsToFloat(verts[i + 2]);
-				minX = Math.min(minX, x);
-				maxX = Math.max(maxX, x);
-				minY = Math.min(minY, y);
-				maxY = Math.max(maxY, y);
-				minZ = Math.min(minZ, z);
-				maxZ = Math.max(maxZ, z);
-				i += 8;
-			}
-		}
-
-		return getCornerPointsRelativeToCenter(minX, minY, minZ, maxX, maxY, maxZ);
-	}
-
-	private static double getMaxZ(Set<Vector3f> points) {
-		float maxZ = Float.MIN_VALUE;
-		for (Vector3f point : points) {
-			if (point.z() > maxZ) {
-				maxZ = point.z();
-			}
-		}
-		return maxZ;
-	}
-
-	private static Set<Vector3f> translatePoints(Set<Vector3f> points, Vector3f translation) {
-		return transformPoints(points, point -> {
-			point.sub(translation);
-			return point;
-		});
-	}
-
-	private static Set<Vector3f> rotatePoints(Set<Vector3f> points, Vector3f rotation) {
-		Quaternionf rot = QuaternionHelper.quatFromXYZDegree(rotation);
-		return transformPoints(points, point -> {
-			point.rotate(rot);
-			return point;
-		});
-	}
-
-	private static Set<Vector3f> scalePoints(Set<Vector3f> points, Vector3f scale) {
-		return transformPoints(points, point -> new Vector3f(point.x() * scale.x(), point.y() * scale.y(), point.z() * scale.z()));
-	}
-
-	private static Set<Vector3f> transformPoints(Set<Vector3f> points, UnaryOperator<Vector3f> transform) {
-		Set<Vector3f> ret = new HashSet<>();
-
-		for (Vector3f point : points) {
-			ret.add(transform.apply(point));
-		}
-
-		return ret;
-	}
-
-	private static Set<Vector3f> getCornerPointsRelativeToCenter(AABB aabb) {
-		return getCornerPointsRelativeToCenter((float) aabb.minX, (float) aabb.minY, (float) aabb.minZ, (float) aabb.maxX, (float) aabb.maxY, (float) aabb.maxZ);
-	}
-
-	private static Set<Vector3f> getCornerPointsRelativeToCenter(float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
-		Set<Vector3f> ret = new HashSet<>();
-		ret.add(new Vector3f(0.5F - minX, 0.5F - minY, 0.5F - minZ));
-		ret.add(new Vector3f(0.5F - minX, 0.5F - minY, 0.5F - maxZ));
-		ret.add(new Vector3f(0.5F - minX, 0.5F - maxY, 0.5F - minZ));
-		ret.add(new Vector3f(0.5F - minX, 0.5F - maxY, 0.5F - maxZ));
-		ret.add(new Vector3f(0.5F - maxX, 0.5F - minY, 0.5F - minZ));
-		ret.add(new Vector3f(0.5F - maxX, 0.5F - minY, 0.5F - maxZ));
-		ret.add(new Vector3f(0.5F - maxX, 0.5F - maxY, 0.5F - minZ));
-		ret.add(new Vector3f(0.5F - maxX, 0.5F - maxY, 0.5F - maxZ));
-		return ret;
+	private static double getFixedTransformScale(ItemStackRenderState itemStackRenderState) {
+		return 1;
 	}
 
 	public static Vector3f getDisplayItemIndexFrontOffset(int displayItemIndex, int displayItemCount) {
@@ -329,7 +197,8 @@ public class DisplayItemRenderer {
 			frontOffset = new Vector3f(xOffset, displayItemIndex == 0 ? centerYOffset + halfCenterYOffset : halfCenterYOffset, 0.5f);
 		} else {
 			float halfCenterYOffset = centerYOffset / 2;
-			frontOffset = new Vector3f(displayItemIndex == 0 || displayItemIndex == 2 ? centerYOffset + halfCenterYOffset : halfCenterYOffset, displayItemIndex == 0 || displayItemIndex == 1 ? centerYOffset + halfCenterYOffset : halfCenterYOffset, 0.5f);
+			frontOffset = new Vector3f(displayItemIndex == 0 || displayItemIndex == 2 ? centerYOffset + halfCenterYOffset : halfCenterYOffset,
+					displayItemIndex == 0 || displayItemIndex == 1 ? centerYOffset + halfCenterYOffset : halfCenterYOffset, 0.5f);
 		}
 
 		return frontOffset;

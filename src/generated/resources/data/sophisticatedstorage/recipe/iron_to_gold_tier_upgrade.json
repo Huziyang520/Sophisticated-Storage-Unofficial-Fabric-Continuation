@@ -6,7 +6,6 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "G": "#c:ingots/gold",
     "R": "minecraft:redstone_torch"
@@ -17,7 +16,6 @@
     "GGG"
   ],
   "result": {
-    "count": 1,
     "id": "sophisticatedstorage:iron_to_gold_tier_upgrade"
   }
 }

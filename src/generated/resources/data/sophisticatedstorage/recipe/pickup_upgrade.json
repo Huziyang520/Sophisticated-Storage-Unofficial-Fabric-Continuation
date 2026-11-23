@@ -6,7 +6,6 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "B": "sophisticatedstorage:upgrade_base",
     "L": "#minecraft:planks",
@@ -19,7 +18,6 @@
     "RRR"
   ],
   "result": {
-    "count": 1,
     "id": "sophisticatedstorage:pickup_upgrade"
   }
 }

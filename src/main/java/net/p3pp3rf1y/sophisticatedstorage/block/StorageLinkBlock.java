@@ -45,11 +45,6 @@ public class StorageLinkBlock extends BlockBase implements EntityBlock {
 		registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.FACING, Direction.UP));
 	}
 
-	@Override
-	public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltipComponents, TooltipFlag flag) {
-		StorageTranslationHelper.INSTANCE.getTranslatedLines(stack.getItem().getDescriptionId() + TranslationHelper.TOOLTIP_SUFFIX, null, ChatFormatting.DARK_GRAY).forEach(tooltipComponents);
-	}
-
 	@Nullable
 	@Override
 	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {

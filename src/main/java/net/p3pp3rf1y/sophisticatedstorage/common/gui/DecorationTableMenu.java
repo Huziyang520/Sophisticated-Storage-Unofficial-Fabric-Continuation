@@ -250,7 +250,7 @@ public class DecorationTableMenu extends AbstractContainerMenu implements ISynce
 
 	@Override
 	public boolean stillValid(Player player) {
-		return player.canInteractWithBlock(blockEntity.getBlockPos(), 4);
+		return player.isWithinBlockInteractionRange(blockEntity.getBlockPos(), 4);
 	}
 
 	public static DecorationTableMenu fromBuffer(int containerId, Inventory playerInventory, FriendlyByteBuf buffer) {

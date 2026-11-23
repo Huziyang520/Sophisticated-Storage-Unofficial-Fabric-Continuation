@@ -50,8 +50,7 @@ public class PaintbrushItem extends ItemBase {
 			Codec.unboundedMap(Identifier.CODEC, ExtraCodecs.POSITIVE_INT);
 
 	public static final StreamCodec<FriendlyByteBuf, Map<Identifier, Integer>> REMAINING_PARTS_STREAM_CODEC =
-			StreamCodec.of((buf, map) -> buf.writeMap(map, Identifier.STREAM_CODEC, ByteBufCodecs.INT),
-					buf -> buf.readMap(Identifier.STREAM_CODEC, ByteBufCodecs.INT));
+			ByteBufCodecs.map(HashMap::new, Identifier.STREAM_CODEC, ByteBufCodecs.INT);
 
 	public PaintbrushItem() {
 		super(RegistryRegistrationContext.itemProperties().stacksTo(1));
@@ -176,11 +175,11 @@ public class PaintbrushItem extends ItemBase {
 
 			Item dyeItem;
 			if (part == ConventionalItemTags.RED_DYES) {
-				dyeItem = Items.RED_DYE;
+				dyeItem = Items.DYE.red();
 			} else if (part == ConventionalItemTags.GREEN_DYES) {
-				dyeItem = Items.GREEN_DYE;
+				dyeItem = Items.DYE.green();
 			} else if (part == ConventionalItemTags.BLUE_DYES) {
-				dyeItem = Items.BLUE_DYE;
+				dyeItem = Items.DYE.blue();
 			} else {
 				continue;
 			}

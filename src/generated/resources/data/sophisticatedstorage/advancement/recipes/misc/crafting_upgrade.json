@@ -1,15 +1,25 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "sophisticatedcore:item_enabled",
-      "itemRegistryName": "sophisticatedstorage:crafting_upgrade"
-    }
-  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "sophisticatedstorage:crafting_upgrade"
+        "recipes": {
+          "type": "minecraft:crafting_shaped",
+          "key": {
+            "B": "sophisticatedstorage:upgrade_base",
+            "C": "#c:chests",
+            "I": "#c:ingots/iron",
+            "T": "minecraft:crafting_table"
+          },
+          "pattern": [
+            " T ",
+            "IBI",
+            " C "
+          ],
+          "result": {
+            "id": "sophisticatedstorage:crafting_upgrade"
+          }
+        }
       },
       "trigger": "minecraft:recipe_unlocked"
     },

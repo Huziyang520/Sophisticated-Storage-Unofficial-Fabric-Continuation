@@ -1,15 +1,25 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "sophisticatedcore:item_enabled",
-      "itemRegistryName": "sophisticatedstorage:smelting_upgrade"
-    }
-  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "sophisticatedstorage:smelting_upgrade"
+        "recipes": {
+          "type": "minecraft:crafting_shaped",
+          "key": {
+            "B": "sophisticatedstorage:upgrade_base",
+            "F": "minecraft:furnace",
+            "I": "#c:ingots/iron",
+            "R": "#c:dusts/redstone"
+          },
+          "pattern": [
+            "RIR",
+            "IBI",
+            "RFR"
+          ],
+          "result": {
+            "id": "sophisticatedstorage:smelting_upgrade"
+          }
+        }
       },
       "trigger": "minecraft:recipe_unlocked"
     },

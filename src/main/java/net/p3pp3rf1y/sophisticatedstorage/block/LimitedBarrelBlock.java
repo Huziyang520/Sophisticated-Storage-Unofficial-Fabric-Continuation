@@ -8,6 +8,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -106,13 +108,6 @@ public class LimitedBarrelBlock extends BarrelBlock {
 		return getBaseStackSizeMultiplier.get();
 	}
 
-	@Override
-	public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flat) {
-		int numberOfInventorySlots = getNumberOfInventorySlots();
-		String translationKey = numberOfInventorySlots == 1 ? "limited_barrel_singular" : "limited_barrel_plural";
-		tooltip.accept(Component.translatable(StorageTranslationHelper.INSTANCE.translBlockTooltipKey(translationKey), String.valueOf(numberOfInventorySlots), String.valueOf(getBaseStackSizeMultiplier())).withStyle(ChatFormatting.DARK_GRAY));
-	}
-
 	@Nullable
 	@Override
 	public StorageBlockEntity newBlockEntity(BlockPos pos, BlockState state) {
@@ -138,8 +133,12 @@ public class LimitedBarrelBlock extends BarrelBlock {
 				return false;
 			} else if (limitedBarrelBlockEntity.depositItem(player, hand, stackInHand, slot)) {
 				return true;
-			} else if (stackInHand.getItem() instanceof DyeItem dyeItem && limitedBarrelBlockEntity.applyDye(slot, stackInHand, dyeItem.getDyeColor(), player.isShiftKeyDown())) {
-				return true;
+			} else {
+				DyeColor dyeColor = stackInHand.get(DataComponents.DYE);
+				if (stackInHand.getItem() instanceof DyeItem && dyeColor != null
+						&& limitedBarrelBlockEntity.applyDye(slot, stackInHand, dyeColor, player.isShiftKeyDown())) {
+					return true;
+				}
 			}
 		}
 		return true;
@@ -158,8 +157,12 @@ public class LimitedBarrelBlock extends BarrelBlock {
 		if (hitVec.getDirection() != getFacing(state) || !(itemStack.getItem() instanceof DyeItem)) {
 			return false;
 		}
+		DyeColor dyeColor = itemStack.get(DataComponents.DYE);
+		if (dyeColor == null) {
+			return false;
+		}
 		return WorldHelper.getBlockEntity(level, pos, LimitedBarrelBlockEntity.class).map(barrel ->
-				barrel.applyDye(0, itemStack, ((DyeItem) itemStack.getItem()).getDyeColor(), true)
+				barrel.applyDye(0, itemStack, dyeColor, true)
 		).orElse(false);
 	}
 

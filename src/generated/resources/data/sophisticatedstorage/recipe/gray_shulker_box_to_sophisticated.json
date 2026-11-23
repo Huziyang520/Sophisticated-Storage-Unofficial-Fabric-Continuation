@@ -6,7 +6,6 @@
     }
   ],
   "type": "sophisticatedstorage:shulker_box_from_vanilla_shapeless",
-  "category": "misc",
   "ingredients": [
     "minecraft:gray_shulker_box",
     "minecraft:redstone_torch"
@@ -16,7 +15,6 @@
       "sophisticatedcore:accent_color": -12103854,
       "sophisticatedcore:main_color": -12103854
     },
-    "count": 1,
     "id": "sophisticatedstorage:shulker_box"
   }
 }

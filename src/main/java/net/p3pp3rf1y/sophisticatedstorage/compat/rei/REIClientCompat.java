@@ -124,8 +124,8 @@ public class REIClientCompat implements REIClientPlugin {
 
 	@Override
 	public void registerCategories(CategoryRegistry registry) {
-		registry.addWorkstations(BuiltinPlugin.CRAFTING, EntryStacks.of(ModItems.CRAFTING_UPGRADE.get()));
-		registry.addWorkstations(BuiltinPlugin.STONE_CUTTING, EntryStacks.of(ModItems.STONECUTTER_UPGRADE.get()));
+		registry.addWorkstations(BuiltinPlugin.CRAFTING, me.shedaniel.rei.api.common.entry.EntryIngredient.of(me.shedaniel.rei.api.common.entry.EntryStack.of(me.shedaniel.rei.api.common.entry.type.VanillaEntryTypes.ITEM, new ItemStack(ModItems.CRAFTING_UPGRADE.get()))));
+		registry.addWorkstations(BuiltinPlugin.STONE_CUTTING, me.shedaniel.rei.api.common.entry.EntryIngredient.of(me.shedaniel.rei.api.common.entry.EntryStack.of(me.shedaniel.rei.api.common.entry.type.VanillaEntryTypes.ITEM, new ItemStack(ModItems.STONECUTTER_UPGRADE.get()))));
 		additionalCategories.accept(registry);
 	}
 

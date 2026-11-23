@@ -16,11 +16,13 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.WoodType;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
 import net.p3pp3rf1y.sophisticatedbackpacks.SophisticatedBackpacks;
 import net.p3pp3rf1y.sophisticatedcore.compat.CompatModIds;
 import net.p3pp3rf1y.sophisticatedcore.crafting.SCShapedRecipeBuilder;
+import net.p3pp3rf1y.sophisticatedcore.crafting.SCShapelessRecipeBuilder;
 import net.p3pp3rf1y.sophisticatedcore.crafting.ShapeBasedRecipeBuilder;
 import net.p3pp3rf1y.sophisticatedcore.crafting.ShapelessBasedRecipeBuilder;
 import net.p3pp3rf1y.sophisticatedcore.crafting.UpgradeNextTierRecipe;
@@ -44,15 +46,50 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 	public static final String HAS_BASE_TIER_WOODEN_STORAGE_CRITERION_NAME = "has_base_tier_wooden_storage";
 	private static final String PLANK_SUFFIX = "_plank";
 
-	public StorageRecipeProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+	public StorageRecipeProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
 		super(output, registries);
 	}
 
 	@Override
+	protected net.minecraft.data.recipes.RecipeProvider createRecipeProvider(HolderLookup.Provider registries,
+			net.minecraft.data.worldgen.BootstrapContext<net.minecraft.world.item.crafting.Recipe<?>> recipeBootstrap,
+			net.minecraft.data.worldgen.BootstrapContext<net.minecraft.advancements.Advancement> advancementBootstrap) {
+		return new net.minecraft.data.recipes.RecipeProvider(recipeBootstrap, advancementBootstrap) {
+			@Override
+			public void buildRecipes() {
+				StorageRecipeProvider.this.buildRecipes(output);
+			}
+		};
+	}
+
+	private static net.minecraft.advancements.triggers.Criterion<net.minecraft.advancements.triggers.InventoryChangeTrigger.TriggerInstance> has(
+			net.minecraft.world.level.ItemLike item) {
+		return net.minecraft.advancements.triggers.InventoryChangeTrigger.TriggerInstance.hasItems(item);
+	}
+
+	private static net.minecraft.advancements.triggers.Criterion<net.minecraft.advancements.triggers.InventoryChangeTrigger.TriggerInstance> has(
+			net.minecraft.tags.TagKey<net.minecraft.world.item.Item> tag) {
+		return net.minecraft.advancements.triggers.InventoryChangeTrigger.TriggerInstance.hasItems(
+				net.minecraft.advancements.predicates.ItemPredicate.Builder.item().of(BuiltInRegistries.ITEM, tag).build());
+	}
+	private static net.minecraft.resources.ResourceKey<net.minecraft.world.item.crafting.Recipe<?>> recipeKey(
+			net.minecraft.resources.Identifier id) {
+		return net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, id);
+	}
+
+	private static net.minecraft.resources.ResourceKey<net.minecraft.world.item.crafting.Recipe<?>> recipeKey(String path) {
+		return recipeKey(SophisticatedStorage.getRL(path));
+	}
+
 	public void buildRecipes(RecipeOutput recipeOutput) {
-		SpecialRecipeBuilder.special(StorageDyeRecipe::new).save(recipeOutput, SophisticatedStorage.getRegistryName("storage_dye"));
-		SpecialRecipeBuilder.special(FlatTopBarrelToggleRecipe::new).save(recipeOutput, SophisticatedStorage.getRegistryName("flat_top_barrel_toggle"));
-		SpecialRecipeBuilder.special(BarrelMaterialRecipe::new).save(recipeOutput, SophisticatedStorage.getRegistryName("barrel_material"));
+		BuiltInRegistries.ITEM.listElements().forEach(holder -> {
+			if (!holder.areComponentsBound()) {
+				holder.bindComponents(net.minecraft.core.component.DataComponentMap.EMPTY);
+			}
+		});
+		SpecialRecipeBuilder.special(() -> new StorageDyeRecipe(net.minecraft.world.item.crafting.CraftingBookCategory.MISC)).save(recipeOutput, recipeKey("storage_dye"));
+		SpecialRecipeBuilder.special(() -> new FlatTopBarrelToggleRecipe(net.minecraft.world.item.crafting.CraftingBookCategory.MISC)).save(recipeOutput, recipeKey("flat_top_barrel_toggle"));
+		SpecialRecipeBuilder.special(() -> new BarrelMaterialRecipe(net.minecraft.world.item.crafting.CraftingBookCategory.MISC)).save(recipeOutput, recipeKey("barrel_material"));
 
 		addBarrelRecipes(recipeOutput);
 		addLimitedBarrelRecipes(recipeOutput);
@@ -63,13 +100,13 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 		addTierUpgradeItemRecipes(recipeOutput);
 		addBackpackUpgradeConversionRecipes(recipeOutput);
 
-		ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.PACKING_TAPE.get())
+		SCShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.PACKING_TAPE.get())
 				.requires(ConventionalItemTags.SLIME_BALLS)
 				.requires(Items.PAPER)
-				.unlockedBy("has_slime", has(ConventionalItemTags.SLIME_BALLS))
+				.unlockedBy("has_slime", has(Items.SLIME_BALL))
 				.save(withConditions(recipeOutput, new DropPackedDisabledCondition()));
 
-		ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.DECORATION_TABLE_ITEM.get())
+		SCShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.DECORATION_TABLE_ITEM.get())
 				.pattern("LLL")
 				.pattern("PBP")
 				.pattern("P P")
@@ -79,17 +116,20 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.unlockedBy("has_upgrade_base", has(ModItems.UPGRADE_BASE.get()))
 				.save(recipeOutput);
 
-		ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.PAINTBRUSH.get())
+		SCShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.PAINTBRUSH.get())
 				.pattern(" W ")
 				.pattern(" SW")
 				.pattern("S  ")
 				.define('S', Items.STICK)
 				.define('W', ItemTags.WOOL)
-				.unlockedBy("has_base_tier_wooden_storage", has(ModBlocks.BASE_TIER_WOODEN_STORAGE_TAG))
+				.unlockedBy("has_base_tier_wooden_storage", has(ModBlocks.BARREL_ITEM.get()))
 				.save(recipeOutput);
 	}
 
 	private void addBackpackUpgradeConversionRecipes(RecipeOutput recipeOutput) {
+		if (!FabricLoader.getInstance().isModLoaded("sophisticatedbackpacks")) {
+			return;
+		}
 		RecipeOutput sbConditionalRecipeOutput = withConditions(recipeOutput, ResourceConditions.allModsLoaded(SophisticatedBackpacks.MOD_ID));
 
 		addStorageStackUpgradeFromBackpackStackUpgradeRecipe(sbConditionalRecipeOutput, ModItems.STACK_UPGRADE_TIER_1_PLUS.get(), net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems.STACK_UPGRADE_STARTER_TIER.get());
@@ -166,7 +206,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('L', ConventionalItemTags.LEATHERS)
 				.define('S', storageStackUpgrade)
 				.unlockedBy("has_storage_stack_upgrade", has(storageStackUpgrade))
-				.save(recipeOutput, SophisticatedStorage.getRL("backpack_" + RegistryHelper.getItemKey(backpackStackUpgrade).getPath() + "_from_storage_" + RegistryHelper.getItemKey(storageStackUpgrade).getPath()));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("backpack_" + RegistryHelper.getItemKey(backpackStackUpgrade).getPath() + "_from_storage_" + RegistryHelper.getItemKey(storageStackUpgrade).getPath())));
 	}
 
 	private void addBackpackUpgradeFromStorageUpgradeRecipe(RecipeOutput recipeOutput, UpgradeItemBase<?> backpackUpgrade, UpgradeItemBase<?> storageUpgrade) {
@@ -178,7 +218,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('L', ConventionalItemTags.LEATHERS)
 				.define('U', storageUpgrade)
 				.unlockedBy("has_storage_upgrade", has(storageUpgrade))
-				.save(recipeOutput, SophisticatedStorage.getRL("backpack_" + RegistryHelper.getItemKey(backpackUpgrade).getPath() + "_from_storage_" + RegistryHelper.getItemKey(storageUpgrade).getPath()));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("backpack_" + RegistryHelper.getItemKey(backpackUpgrade).getPath() + "_from_storage_" + RegistryHelper.getItemKey(storageUpgrade).getPath())));
 	}
 
 	private void addStorageUpgradeFromBackpackUpgradeRecipe(RecipeOutput recipeOutput, UpgradeItemBase<?> storageUpgrade, UpgradeItemBase<?> backpackUpgrade) {
@@ -189,7 +229,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('P', ItemTags.PLANKS)
 				.define('U', backpackUpgrade)
 				.unlockedBy("has_backpack_upgrade", has(backpackUpgrade))
-				.save(recipeOutput, SophisticatedStorage.getRL("storage_" + RegistryHelper.getItemKey(storageUpgrade).getPath() + "_from_backpack_" + RegistryHelper.getItemKey(backpackUpgrade).getPath()));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("storage_" + RegistryHelper.getItemKey(storageUpgrade).getPath() + "_from_backpack_" + RegistryHelper.getItemKey(backpackUpgrade).getPath())));
 	}
 
 	private static void addStorageStackUpgradeFromBackpackStackUpgradeRecipe(RecipeOutput recipeOutput, StackUpgradeItem storageStackUpgrade, StackUpgradeItem backpackStackUpgrade) {
@@ -200,7 +240,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('P', ItemTags.PLANKS)
 				.define('S', backpackStackUpgrade)
 				.unlockedBy("has_backpack_stack_upgrade", has(backpackStackUpgrade))
-				.save(recipeOutput, SophisticatedStorage.getRL("storage_" + RegistryHelper.getItemKey(storageStackUpgrade).getPath() + "_from_backpack_" + RegistryHelper.getItemKey(backpackStackUpgrade).getPath()));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("storage_" + RegistryHelper.getItemKey(storageStackUpgrade).getPath() + "_from_backpack_" + RegistryHelper.getItemKey(backpackStackUpgrade).getPath())));
 	}
 
 	private void addLimitedBarrelRecipes(RecipeOutput recipeOutput) {
@@ -234,7 +274,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('I', ConventionalItemTags.IRON_INGOTS)
 				.define('S', copperTierItem)
 				.unlockedBy("has_" + RegistryHelper.getItemKey(copperTierItem).getPath(), has(copperTierItem))
-				.save(recipeOutput, SophisticatedStorage.getRL(RegistryHelper.getItemKey(ironTierItem).getPath() + "_from_" + RegistryHelper.getItemKey(copperTierItem).getPath()));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL(RegistryHelper.getItemKey(ironTierItem).getPath() + "_from_" + RegistryHelper.getItemKey(copperTierItem).getPath())));
 
 		ShapeBasedRecipeBuilder.shaped(ironTierItem, StorageTierUpgradeRecipe::new)
 				.pattern("III")
@@ -267,7 +307,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.requires(Ingredient.of(diamondTierItem))
 				.requires(ConventionalItemTags.NETHERITE_INGOTS)
 				.unlockedBy("has_" + RegistryHelper.getItemKey(diamondTierItem).getPath(), has(diamondTierItem))
-				.save(recipeOutput, RegistryHelper.getItemKey(netheriteTierItem));
+				.save(recipeOutput, recipeKey(RegistryHelper.getItemKey(netheriteTierItem)));
 	}
 
 	private void addDoubleChestTierUpgradeRecipes(RecipeOutput recipeOutput, BlockItem baseTierItem, BlockItem copperTierItem, BlockItem ironTierItem, BlockItem goldTierItem, BlockItem diamondTierItem, BlockItem netheriteTierItem) {
@@ -279,7 +319,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('B', ConventionalItemTags.STORAGE_BLOCKS_COPPER)
 				.define('S', baseTierItem)
 				.unlockedBy("has_" + RegistryHelper.getItemKey(baseTierItem).getPath(), has(baseTierItem))
-				.save(recipeOutput, SophisticatedStorage.getRL("double_" + RegistryHelper.getItemKey(copperTierItem).getPath()));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("double_" + RegistryHelper.getItemKey(copperTierItem).getPath())));
 
 		ShapeBasedRecipeBuilder.shaped(ironTierItem, DoubleChestTierUpgradeRecipe::new)
 				.pattern("III")
@@ -288,7 +328,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('I', ConventionalItemTags.IRON_INGOTS)
 				.define('S', copperTierItem)
 				.unlockedBy("has_" + RegistryHelper.getItemKey(copperTierItem).getPath(), has(copperTierItem))
-				.save(recipeOutput, SophisticatedStorage.getRL("double_" + RegistryHelper.getItemKey(ironTierItem).getPath() + "_from_" + RegistryHelper.getItemKey(copperTierItem).getPath()));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("double_" + RegistryHelper.getItemKey(ironTierItem).getPath() + "_from_" + RegistryHelper.getItemKey(copperTierItem).getPath())));
 
 		ShapeBasedRecipeBuilder.shaped(ironTierItem, DoubleChestTierUpgradeRecipe::new)
 				.pattern("III")
@@ -298,7 +338,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('S', baseTierItem)
 				.define('B', ConventionalItemTags.STORAGE_BLOCKS_IRON)
 				.unlockedBy("has_" + RegistryHelper.getItemKey(baseTierItem).getPath(), has(baseTierItem))
-				.save(recipeOutput, SophisticatedStorage.getRL("double_" + RegistryHelper.getItemKey(ironTierItem).getPath()));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("double_" + RegistryHelper.getItemKey(ironTierItem).getPath())));
 
 		ShapeBasedRecipeBuilder.shaped(goldTierItem, DoubleChestTierUpgradeRecipe::new)
 				.pattern("GGG")
@@ -308,7 +348,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('S', ironTierItem)
 				.define('B', ConventionalItemTags.STORAGE_BLOCKS_GOLD)
 				.unlockedBy("has_" + RegistryHelper.getItemKey(ironTierItem).getPath(), has(ironTierItem))
-				.save(recipeOutput, SophisticatedStorage.getRL("double_" + RegistryHelper.getItemKey(goldTierItem).getPath()));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("double_" + RegistryHelper.getItemKey(goldTierItem).getPath())));
 
 		ShapeBasedRecipeBuilder.shaped(diamondTierItem, DoubleChestTierUpgradeRecipe::new)
 				.pattern("DDD")
@@ -318,14 +358,14 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('S', goldTierItem)
 				.define('B', ConventionalItemTags.STORAGE_BLOCKS_DIAMOND)
 				.unlockedBy("has_" + RegistryHelper.getItemKey(goldTierItem).getPath(), has(goldTierItem))
-				.save(recipeOutput, SophisticatedStorage.getRL("double_" + RegistryHelper.getItemKey(diamondTierItem).getPath()));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("double_" + RegistryHelper.getItemKey(diamondTierItem).getPath())));
 
 		ShapelessBasedRecipeBuilder.shapeless(netheriteTierItem, DoubleChestTierUpgradeShapelessRecipe::new)
 				.requires(Ingredient.of(diamondTierItem))
 				.requires(ConventionalItemTags.NETHERITE_INGOTS)
 				.requires(ConventionalItemTags.NETHERITE_INGOTS)
 				.unlockedBy("has_" + RegistryHelper.getItemKey(diamondTierItem).getPath(), has(diamondTierItem))
-				.save(recipeOutput, SophisticatedStorage.getRL("double_" + RegistryHelper.getItemKey(netheriteTierItem).getPath()));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("double_" + RegistryHelper.getItemKey(netheriteTierItem).getPath())));
 	}
 
 	private void addControllerRelatedRecipes(RecipeOutput recipeOutput) {
@@ -337,14 +377,14 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('C', Items.COMPARATOR)
 				.define('P', ItemTags.PLANKS)
 				.define('B', new BaseTierWoodenStorageIngredient().toVanilla())
-				.unlockedBy(HAS_BASE_TIER_WOODEN_STORAGE_CRITERION_NAME, has(ModBlocks.BASE_TIER_WOODEN_STORAGE_TAG))
+				.unlockedBy(HAS_BASE_TIER_WOODEN_STORAGE_CRITERION_NAME, has(ModBlocks.BARREL_ITEM.get()))
 				.save(recipeOutput);
 
 		ShapelessBasedRecipeBuilder.shapeless(ModBlocks.STORAGE_LINK_ITEM.get(), 3)
 				.requires(ModBlocks.CONTROLLER_ITEM.get())
 				.requires(ConventionalItemTags.ENDER_PEARLS)
 				.unlockedBy("has_controller", has(ModBlocks.CONTROLLER_ITEM.get()))
-				.save(recipeOutput, SophisticatedStorage.getRL("storage_link_from_controller"));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("storage_link_from_controller")));
 
 		ShapeBasedRecipeBuilder.shaped(ModBlocks.STORAGE_LINK_ITEM.get())
 				.pattern("EP")
@@ -376,7 +416,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('R', Items.REPEATER)
 				.define('G', ConventionalItemTags.GOLD_INGOTS)
 				.define('B', new BaseTierWoodenStorageIngredient().toVanilla())
-				.unlockedBy(HAS_BASE_TIER_WOODEN_STORAGE_CRITERION_NAME, has(ModBlocks.BASE_TIER_WOODEN_STORAGE_TAG))
+				.unlockedBy(HAS_BASE_TIER_WOODEN_STORAGE_CRITERION_NAME, has(ModBlocks.BARREL_ITEM.get()))
 				.save(recipeOutput);
 
 		ShapeBasedRecipeBuilder.shaped(ModBlocks.STORAGE_OUTPUT_ITEM.get())
@@ -388,7 +428,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('R', Items.REPEATER)
 				.define('G', ConventionalItemTags.GOLD_INGOTS)
 				.define('B', new BaseTierWoodenStorageIngredient().toVanilla())
-				.unlockedBy(HAS_BASE_TIER_WOODEN_STORAGE_CRITERION_NAME, has(ModBlocks.BASE_TIER_WOODEN_STORAGE_TAG))
+				.unlockedBy(HAS_BASE_TIER_WOODEN_STORAGE_CRITERION_NAME, has(ModBlocks.BARREL_ITEM.get()))
 				.save(recipeOutput);
 
 		ShapeBasedRecipeBuilder.shaped(ModBlocks.STORAGE_INPUT_ITEM.get())
@@ -400,23 +440,23 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('R', Items.REPEATER)
 				.define('G', ConventionalItemTags.GOLD_INGOTS)
 				.define('B', new BaseTierWoodenStorageIngredient().toVanilla())
-				.unlockedBy(HAS_BASE_TIER_WOODEN_STORAGE_CRITERION_NAME, has(ModBlocks.BASE_TIER_WOODEN_STORAGE_TAG))
+				.unlockedBy(HAS_BASE_TIER_WOODEN_STORAGE_CRITERION_NAME, has(ModBlocks.BARREL_ITEM.get()))
 				.save(recipeOutput);
 
 		ShapelessBasedRecipeBuilder.shapeless(ModBlocks.STORAGE_INPUT_ITEM.get())
 				.requires(ModBlocks.STORAGE_IO_ITEM.get())
 				.unlockedBy("has_storage_io", has(ModBlocks.STORAGE_IO_ITEM.get()))
-				.save(recipeOutput, "storage_input_from_io");
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("storage_input_from_io")));
 
 		ShapelessBasedRecipeBuilder.shapeless(ModBlocks.STORAGE_OUTPUT_ITEM.get())
 				.requires(ModBlocks.STORAGE_INPUT_ITEM.get())
 				.unlockedBy("has_storage_input", has(ModBlocks.STORAGE_INPUT_ITEM.get()))
-				.save(recipeOutput, "storage_output_from_input");
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("storage_output_from_input")));
 
 		ShapelessBasedRecipeBuilder.shapeless(ModBlocks.STORAGE_IO_ITEM.get())
 				.requires(ModBlocks.STORAGE_OUTPUT_ITEM.get())
 				.unlockedBy("has_storage_output", has(ModBlocks.STORAGE_OUTPUT_ITEM.get()))
-				.save(recipeOutput, "storage_io_from_output");
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("storage_io_from_output")));
 	}
 
 	private void addShulkerBoxRecipes(RecipeOutput recipeOutput) {
@@ -433,24 +473,24 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 		ShapelessBasedRecipeBuilder.shapeless(ModBlocks.SHULKER_BOX_ITEM.get(), ShulkerBoxFromVanillaShapelessRecipe::new)
 				.requires(Items.SHULKER_BOX).requires(Items.REDSTONE_TORCH)
 				.unlockedBy("has_shulker_box", has(Items.SHULKER_BOX))
-				.save(recipeOutput, "shulker_box_from_vanilla_shulker_box");
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("shulker_box_from_vanilla_shulker_box")));
 
-		tintedShulkerBoxRecipe(recipeOutput, Blocks.BLACK_SHULKER_BOX, DyeColor.BLACK);
-		tintedShulkerBoxRecipe(recipeOutput, Blocks.BLUE_SHULKER_BOX, DyeColor.BLUE);
-		tintedShulkerBoxRecipe(recipeOutput, Blocks.BROWN_SHULKER_BOX, DyeColor.BROWN);
-		tintedShulkerBoxRecipe(recipeOutput, Blocks.CYAN_SHULKER_BOX, DyeColor.CYAN);
-		tintedShulkerBoxRecipe(recipeOutput, Blocks.GRAY_SHULKER_BOX, DyeColor.GRAY);
-		tintedShulkerBoxRecipe(recipeOutput, Blocks.GREEN_SHULKER_BOX, DyeColor.GREEN);
-		tintedShulkerBoxRecipe(recipeOutput, Blocks.LIGHT_BLUE_SHULKER_BOX, DyeColor.LIGHT_BLUE);
-		tintedShulkerBoxRecipe(recipeOutput, Blocks.LIGHT_GRAY_SHULKER_BOX, DyeColor.LIGHT_GRAY);
-		tintedShulkerBoxRecipe(recipeOutput, Blocks.LIME_SHULKER_BOX, DyeColor.LIME);
-		tintedShulkerBoxRecipe(recipeOutput, Blocks.MAGENTA_SHULKER_BOX, DyeColor.MAGENTA);
-		tintedShulkerBoxRecipe(recipeOutput, Blocks.ORANGE_SHULKER_BOX, DyeColor.ORANGE);
-		tintedShulkerBoxRecipe(recipeOutput, Blocks.PINK_SHULKER_BOX, DyeColor.PINK);
-		tintedShulkerBoxRecipe(recipeOutput, Blocks.PURPLE_SHULKER_BOX, DyeColor.PURPLE);
-		tintedShulkerBoxRecipe(recipeOutput, Blocks.RED_SHULKER_BOX, DyeColor.RED);
-		tintedShulkerBoxRecipe(recipeOutput, Blocks.WHITE_SHULKER_BOX, DyeColor.WHITE);
-		tintedShulkerBoxRecipe(recipeOutput, Blocks.YELLOW_SHULKER_BOX, DyeColor.YELLOW);
+		tintedShulkerBoxRecipe(recipeOutput, Blocks.DYED_SHULKER_BOX.black(), DyeColor.BLACK);
+		tintedShulkerBoxRecipe(recipeOutput, Blocks.DYED_SHULKER_BOX.blue(), DyeColor.BLUE);
+		tintedShulkerBoxRecipe(recipeOutput, Blocks.DYED_SHULKER_BOX.brown(), DyeColor.BROWN);
+		tintedShulkerBoxRecipe(recipeOutput, Blocks.DYED_SHULKER_BOX.cyan(), DyeColor.CYAN);
+		tintedShulkerBoxRecipe(recipeOutput, Blocks.DYED_SHULKER_BOX.gray(), DyeColor.GRAY);
+		tintedShulkerBoxRecipe(recipeOutput, Blocks.DYED_SHULKER_BOX.green(), DyeColor.GREEN);
+		tintedShulkerBoxRecipe(recipeOutput, Blocks.DYED_SHULKER_BOX.lightBlue(), DyeColor.LIGHT_BLUE);
+		tintedShulkerBoxRecipe(recipeOutput, Blocks.DYED_SHULKER_BOX.lightGray(), DyeColor.LIGHT_GRAY);
+		tintedShulkerBoxRecipe(recipeOutput, Blocks.DYED_SHULKER_BOX.lime(), DyeColor.LIME);
+		tintedShulkerBoxRecipe(recipeOutput, Blocks.DYED_SHULKER_BOX.magenta(), DyeColor.MAGENTA);
+		tintedShulkerBoxRecipe(recipeOutput, Blocks.DYED_SHULKER_BOX.orange(), DyeColor.ORANGE);
+		tintedShulkerBoxRecipe(recipeOutput, Blocks.DYED_SHULKER_BOX.pink(), DyeColor.PINK);
+		tintedShulkerBoxRecipe(recipeOutput, Blocks.DYED_SHULKER_BOX.purple(), DyeColor.PURPLE);
+		tintedShulkerBoxRecipe(recipeOutput, Blocks.DYED_SHULKER_BOX.red(), DyeColor.RED);
+		tintedShulkerBoxRecipe(recipeOutput, Blocks.DYED_SHULKER_BOX.white(), DyeColor.WHITE);
+		tintedShulkerBoxRecipe(recipeOutput, Blocks.DYED_SHULKER_BOX.yellow(), DyeColor.YELLOW);
 
 		ShapeBasedRecipeBuilder.shaped(ModBlocks.SHULKER_BOX_ITEM.get(), ShulkerBoxFromChestRecipe::new)
 				.pattern("S")
@@ -459,7 +499,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('C', ModBlocks.CHEST_ITEM.get())
 				.define('S', Items.SHULKER_SHELL)
 				.unlockedBy("has_chest", has(ModBlocks.CHEST_ITEM.get()))
-				.save(recipeOutput, SophisticatedStorage.getRL("shulker_from_chest"));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("shulker_from_chest")));
 
 		addStorageTierUpgradeRecipes(recipeOutput, ModBlocks.SHULKER_BOX_ITEM.get(), ModBlocks.COPPER_SHULKER_BOX_ITEM.get(), ModBlocks.IRON_SHULKER_BOX_ITEM.get(), ModBlocks.GOLD_SHULKER_BOX_ITEM.get(), ModBlocks.DIAMOND_SHULKER_BOX_ITEM.get(), ModBlocks.NETHERITE_SHULKER_BOX_ITEM.get());
 
@@ -470,7 +510,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('C', ModBlocks.COPPER_CHEST_ITEM.get())
 				.define('S', Items.SHULKER_SHELL)
 				.unlockedBy("has_copper_chest", has(ModBlocks.COPPER_CHEST_ITEM.get()))
-				.save(recipeOutput, SophisticatedStorage.getRL("copper_shulker_from_copper_chest"));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("copper_shulker_from_copper_chest")));
 
 
 		ShapeBasedRecipeBuilder.shaped(ModBlocks.IRON_SHULKER_BOX_ITEM.get(), ShulkerBoxFromChestRecipe::new)
@@ -480,7 +520,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('C', ModBlocks.IRON_CHEST_ITEM.get())
 				.define('S', Items.SHULKER_SHELL)
 				.unlockedBy("has_iron_chest", has(ModBlocks.IRON_CHEST_ITEM.get()))
-				.save(recipeOutput, SophisticatedStorage.getRL("iron_shulker_from_iron_chest"));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("iron_shulker_from_iron_chest")));
 
 		ShapeBasedRecipeBuilder.shaped(ModBlocks.GOLD_SHULKER_BOX_ITEM.get(), ShulkerBoxFromChestRecipe::new)
 				.pattern("S")
@@ -489,7 +529,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('C', ModBlocks.GOLD_CHEST_ITEM.get())
 				.define('S', Items.SHULKER_SHELL)
 				.unlockedBy("has_gold_chest", has(ModBlocks.GOLD_CHEST_ITEM.get()))
-				.save(recipeOutput, SophisticatedStorage.getRL("gold_shulker_from_gold_chest"));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("gold_shulker_from_gold_chest")));
 
 		ShapeBasedRecipeBuilder.shaped(ModBlocks.DIAMOND_SHULKER_BOX_ITEM.get(), ShulkerBoxFromChestRecipe::new)
 				.pattern("S")
@@ -498,7 +538,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('C', ModBlocks.DIAMOND_CHEST_ITEM.get())
 				.define('S', Items.SHULKER_SHELL)
 				.unlockedBy("has_diamond_chest", has(ModBlocks.DIAMOND_CHEST_ITEM.get()))
-				.save(recipeOutput, SophisticatedStorage.getRL("diamond_shulker_from_diamond_chest"));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("diamond_shulker_from_diamond_chest")));
 
 		ShapeBasedRecipeBuilder.shaped(ModBlocks.NETHERITE_SHULKER_BOX_ITEM.get(), ShulkerBoxFromChestRecipe::new)
 				.pattern("S")
@@ -507,7 +547,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('C', ModBlocks.NETHERITE_CHEST_ITEM.get())
 				.define('S', Items.SHULKER_SHELL)
 				.unlockedBy("has_netherite_chest", has(ModBlocks.NETHERITE_CHEST_ITEM.get()))
-				.save(recipeOutput, SophisticatedStorage.getRL("netherite_shulker_from_netherite_chest"));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("netherite_shulker_from_netherite_chest")));
 	}
 
 	private void addTierUpgradeItemRecipes(RecipeOutput recipeOutput) {
@@ -545,7 +585,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('R', ModItems.BASIC_TO_COPPER_TIER_UPGRADE.get())
 				.define('I', ConventionalItemTags.IRON_INGOTS)
 				.unlockedBy(HAS_REDSTONE_TORCH_CRITERION_NAME, has(Items.REDSTONE_TORCH))
-				.save(recipeOutput, SophisticatedStorage.getRL("basic_to_iron_tier_from_basic_to_copper_tier"));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("basic_to_iron_tier_from_basic_to_copper_tier")));
 
 		ShapeBasedRecipeBuilder.shaped(ModItems.BASIC_TO_GOLD_TIER_UPGRADE.get())
 				.pattern("GGG")
@@ -657,7 +697,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.pattern("PIP")
 				.define('P', ItemTags.PLANKS)
 				.define('I', ConventionalItemTags.IRON_INGOTS)
-				.unlockedBy("has_iron_ingot", has(ConventionalItemTags.IRON_INGOTS))
+				.unlockedBy("has_iron_ingot", has(Items.IRON_INGOT))
 				.save(recipeOutput);
 
 		ShapeBasedRecipeBuilder.shaped(ModItems.PICKUP_UPGRADE.get())
@@ -734,7 +774,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('R', ConventionalItemTags.REDSTONE_DUSTS)
 				.define('M', ModItems.MAGNET_UPGRADE.get())
 				.unlockedBy("has_magnet_upgrade", has(ModItems.MAGNET_UPGRADE.get()))
-				.save(recipeOutput, SophisticatedStorage.getRL("advanced_magnet_upgrade_from_basic"));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("advanced_magnet_upgrade_from_basic")));
 
 		ShapeBasedRecipeBuilder.shaped(ModItems.FEEDING_UPGRADE.get())
 				.pattern(" C ")
@@ -864,7 +904,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('I', ConventionalItemTags.IRON_INGOTS)
 				.define('B', ConventionalItemTags.STORAGE_BLOCKS_IRON)
 				.unlockedBy("has_stack_upgrade_tier_1_plus", has(ModItems.STACK_UPGRADE_TIER_1_PLUS.get()))
-				.save(recipeOutput, SophisticatedStorage.getRL("stack_upgrade_tier_2_from_tier_1_plus"));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("stack_upgrade_tier_2_from_tier_1_plus")));
 
 		ShapeBasedRecipeBuilder.shaped(ModItems.STACK_UPGRADE_TIER_2.get())
 				.pattern("III")
@@ -995,7 +1035,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('S', ModItems.SMELTING_UPGRADE.get())
 				.define('L', ItemTags.LOGS)
 				.unlockedBy(HAS_SMELTING_UPGRADE_CRITERION_NAME, has(ModItems.SMELTING_UPGRADE.get()))
-				.save(recipeOutput, SophisticatedStorage.getRL("smoking_upgrade_from_smelting_upgrade"));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("smoking_upgrade_from_smelting_upgrade")));
 
 		ShapeBasedRecipeBuilder.shaped(ModItems.AUTO_SMOKING_UPGRADE.get(), UpgradeNextTierRecipe::new)
 				.pattern("DHD")
@@ -1016,7 +1056,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('S', ModItems.AUTO_SMELTING_UPGRADE.get())
 				.define('L', ItemTags.LOGS)
 				.unlockedBy("has_auto_smelting_upgrade", has(ModItems.AUTO_SMELTING_UPGRADE.get()))
-				.save(recipeOutput, SophisticatedStorage.getRL("auto_smoking_upgrade_from_auto_smelting_upgrade"));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("auto_smoking_upgrade_from_auto_smelting_upgrade")));
 
 		ShapeBasedRecipeBuilder.shaped(ModItems.BLASTING_UPGRADE.get())
 				.pattern("RIR")
@@ -1037,7 +1077,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('I', ConventionalItemTags.IRON_INGOTS)
 				.define('T', Items.SMOOTH_STONE)
 				.unlockedBy(HAS_SMELTING_UPGRADE_CRITERION_NAME, has(ModItems.SMELTING_UPGRADE.get()))
-				.save(recipeOutput, SophisticatedStorage.getRL("blasting_upgrade_from_smelting_upgrade"));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("blasting_upgrade_from_smelting_upgrade")));
 
 		ShapeBasedRecipeBuilder.shaped(ModItems.AUTO_BLASTING_UPGRADE.get(), UpgradeNextTierRecipe::new)
 				.pattern("DHD")
@@ -1059,7 +1099,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('I', ConventionalItemTags.IRON_INGOTS)
 				.define('T', Items.SMOOTH_STONE)
 				.unlockedBy("has_auto_smelting_upgrade", has(ModItems.AUTO_SMELTING_UPGRADE.get()))
-				.save(recipeOutput, SophisticatedStorage.getRL("auto_blasting_upgrade_from_auto_smelting_upgrade"));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("auto_blasting_upgrade_from_auto_smelting_upgrade")));
 
 		ShapeBasedRecipeBuilder.shaped(ModItems.COMPRESSION_UPGRADE.get())
 				.pattern(" I ")
@@ -1104,7 +1144,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.requires(Blocks.CHEST)
 				.requires(Blocks.REDSTONE_TORCH)
 				.unlockedBy("has_vanilla_chest", has(Blocks.CHEST))
-				.save(recipeOutput, SophisticatedStorage.getRL("oak_chest_from_vanilla_chest"));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("oak_chest_from_vanilla_chest")));
 
 		addStorageTierUpgradeRecipes(recipeOutput, ModBlocks.CHEST_ITEM.get(), ModBlocks.COPPER_CHEST_ITEM.get(), ModBlocks.IRON_CHEST_ITEM.get(), ModBlocks.GOLD_CHEST_ITEM.get(), ModBlocks.DIAMOND_CHEST_ITEM.get(), ModBlocks.NETHERITE_CHEST_ITEM.get());
 		addDoubleChestTierUpgradeRecipes(recipeOutput, ModBlocks.CHEST_ITEM.get(), ModBlocks.COPPER_CHEST_ITEM.get(), ModBlocks.IRON_CHEST_ITEM.get(), ModBlocks.GOLD_CHEST_ITEM.get(), ModBlocks.DIAMOND_CHEST_ITEM.get(), ModBlocks.NETHERITE_CHEST_ITEM.get());
@@ -1132,7 +1172,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 		ShapelessBasedRecipeBuilder.shapeless(WoodStorageBlockItem.setWoodType(new ItemStack(ModBlocks.CHEST_ITEM.get()), woodType))
 				.requires(chestBlock)
 				.requires(Blocks.REDSTONE_TORCH)
-				.save(recipeOutput.withConditions(new ItemExistsCondition(chestRegistryName)), SophisticatedStorage.getRL(woodType.name() + "_chest_from_quark_" + name));
+				.save(withConditions(recipeOutput, new ItemExistsCondition(chestRegistryName)), recipeKey(SophisticatedStorage.getRL(woodType.name() + "_chest_from_quark_" + name)));
 	}
 
 	private Block getBlock(String registryName) {
@@ -1146,7 +1186,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.requires(Blocks.BARREL)
 				.requires(Blocks.REDSTONE_TORCH)
 				.unlockedBy("has_vanilla_barrel", has(Blocks.BARREL))
-				.save(recipeOutput, SophisticatedStorage.getRL("spruce_barrel_from_vanilla_barrel"));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL("spruce_barrel_from_vanilla_barrel")));
 
 		addStorageTierUpgradeRecipes(recipeOutput, ModBlocks.BARREL_ITEM.get(), ModBlocks.COPPER_BARREL_ITEM.get(), ModBlocks.IRON_BARREL_ITEM.get(), ModBlocks.GOLD_BARREL_ITEM.get(), ModBlocks.DIAMOND_BARREL_ITEM.get(), ModBlocks.NETHERITE_BARREL_ITEM.get());
 	}
@@ -1160,7 +1200,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('S', slab)
 				.define('R', Blocks.REDSTONE_TORCH)
 				.unlockedBy("has_" + woodType.name() + PLANK_SUFFIX, has(planks))
-				.save(recipeOutput, SophisticatedStorage.getRL(woodType.name() + "_barrel"));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL(woodType.name() + "_barrel")));
 	}
 
 	private void limitedWoodBarrelRecipe(RecipeOutput recipeOutput, WoodType woodType, Block planks, Block slab, Consumer<SCShapedRecipeBuilder> addPattern, BlockItem item) {
@@ -1170,7 +1210,7 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('R', Blocks.REDSTONE_TORCH)
 				.unlockedBy("has_" + woodType.name() + PLANK_SUFFIX, has(planks));
 		addPattern.accept(builder);
-		builder.save(recipeOutput, SophisticatedStorage.getRL(woodType.name() + "_" + RegistryHelper.getItemKey(item).getPath()));
+		builder.save(recipeOutput, recipeKey(SophisticatedStorage.getRL(woodType.name() + "_" + RegistryHelper.getItemKey(item).getPath())));
 	}
 
 	private void limitedWoodBarrel1Recipe(RecipeOutput recipeOutput, WoodType woodType, Block planks, Block slab) {
@@ -1213,13 +1253,13 @@ public class StorageRecipeProvider extends FabricRecipeProvider {
 				.define('P', planks)
 				.define('R', Blocks.REDSTONE_TORCH)
 				.unlockedBy("has_" + woodType.name() + PLANK_SUFFIX, has(planks))
-				.save(recipeOutput, SophisticatedStorage.getRL(woodType.name() + "_chest"));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL(woodType.name() + "_chest")));
 	}
 
 	private void tintedShulkerBoxRecipe(RecipeOutput recipeOutput, Block vanillaShulkerBox, DyeColor dyeColor) {
 		String vanillaShulkerBoxName = BuiltInRegistries.BLOCK.getKey(vanillaShulkerBox).getPath();
 		ShapelessBasedRecipeBuilder.shapeless(ModBlocks.SHULKER_BOX.get().getTintedStack(dyeColor), ShulkerBoxFromVanillaShapelessRecipe::new).requires(vanillaShulkerBox).requires(Items.REDSTONE_TORCH)
 				.unlockedBy("has_" + vanillaShulkerBoxName, has(vanillaShulkerBox))
-				.save(recipeOutput, SophisticatedStorage.getRL(vanillaShulkerBoxName + "_to_sophisticated"));
+				.save(recipeOutput, recipeKey(SophisticatedStorage.getRL(vanillaShulkerBoxName + "_to_sophisticated")));
 	}
 }

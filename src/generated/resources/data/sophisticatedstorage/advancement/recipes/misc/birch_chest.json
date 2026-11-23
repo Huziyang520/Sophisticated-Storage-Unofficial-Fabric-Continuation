@@ -1,10 +1,4 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "sophisticatedcore:item_enabled",
-      "itemRegistryName": "sophisticatedstorage:chest"
-    }
-  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_birch_plank": {
@@ -19,7 +13,24 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "sophisticatedstorage:birch_chest"
+        "recipes": {
+          "type": "minecraft:crafting_shaped",
+          "key": {
+            "P": "minecraft:birch_planks",
+            "R": "minecraft:redstone_torch"
+          },
+          "pattern": [
+            "PPP",
+            "PRP",
+            "PPP"
+          ],
+          "result": {
+            "components": {
+              "sophisticatedstorage:wood_type": "birch"
+            },
+            "id": "sophisticatedstorage:chest"
+          }
+        }
       },
       "trigger": "minecraft:recipe_unlocked"
     }

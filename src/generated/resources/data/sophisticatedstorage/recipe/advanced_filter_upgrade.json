@@ -6,7 +6,6 @@
     }
   ],
   "type": "sophisticatedcore:upgrade_next_tier",
-  "category": "misc",
   "key": {
     "G": "#c:ingots/gold",
     "P": "sophisticatedstorage:filter_upgrade",
@@ -17,7 +16,6 @@
     "RRR"
   ],
   "result": {
-    "count": 1,
     "id": "sophisticatedstorage:advanced_filter_upgrade"
   }
 }

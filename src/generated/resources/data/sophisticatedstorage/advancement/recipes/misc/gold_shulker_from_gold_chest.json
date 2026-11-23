@@ -1,10 +1,4 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "sophisticatedcore:item_enabled",
-      "itemRegistryName": "sophisticatedstorage:gold_shulker_box"
-    }
-  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_gold_chest": {
@@ -19,7 +13,21 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "sophisticatedstorage:gold_shulker_from_gold_chest"
+        "recipes": {
+          "type": "minecraft:crafting_shaped",
+          "key": {
+            "C": "sophisticatedstorage:gold_chest",
+            "S": "minecraft:shulker_shell"
+          },
+          "pattern": [
+            "S",
+            "C",
+            "S"
+          ],
+          "result": {
+            "id": "sophisticatedstorage:gold_shulker_box"
+          }
+        }
       },
       "trigger": "minecraft:recipe_unlocked"
     }

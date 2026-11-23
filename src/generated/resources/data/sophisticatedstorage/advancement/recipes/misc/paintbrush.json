@@ -5,7 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": "#sophisticatedstorage:base_tier_wooden_storage"
+            "items": "sophisticatedstorage:barrel"
           }
         ]
       },
@@ -13,7 +13,21 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "sophisticatedstorage:paintbrush"
+        "recipes": {
+          "type": "minecraft:crafting_shaped",
+          "key": {
+            "S": "minecraft:stick",
+            "W": "#minecraft:wool"
+          },
+          "pattern": [
+            " W ",
+            " SW",
+            "S  "
+          ],
+          "result": {
+            "id": "sophisticatedstorage:paintbrush"
+          }
+        }
       },
       "trigger": "minecraft:recipe_unlocked"
     }

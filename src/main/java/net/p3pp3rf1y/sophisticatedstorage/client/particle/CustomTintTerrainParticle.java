@@ -21,9 +21,9 @@ public class CustomTintTerrainParticle extends TerrainParticle {
 
 		int color;
 		if (state.getBlock() instanceof BarrelBlock) {
-			color = Minecraft.getInstance().getBlockColors().getColor(state, level, pos, 1000);
+			color = Minecraft.getInstance().getBlockColors().getTintSource(state, 1000).colorAsTerrainParticle(state, level, pos);
 		} else {
-			color = Minecraft.getInstance().getBlockColors().getColor(state, level, pos, 0);
+			color = Minecraft.getInstance().getBlockColors().getTintSource(state, 0).colorAsTerrainParticle(state, level, pos);
 		}
 		rCol *= (color >> 16 & 255) / 255.0F;
 		gCol *= (color >> 8 & 255) / 255.0F;
@@ -33,7 +33,7 @@ public class CustomTintTerrainParticle extends TerrainParticle {
 	public static class Factory implements ParticleProvider<CustomTintTerrainParticleData> {
 		@Nullable
 		@Override
-		public Particle createParticle(CustomTintTerrainParticleData type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+		public Particle createParticle(CustomTintTerrainParticleData type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, net.minecraft.util.RandomSource random) {
 			BlockPos pos = type.getPos();
 			BlockState state = type.getState();
 			CustomTintTerrainParticle particle = new CustomTintTerrainParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, state, pos);

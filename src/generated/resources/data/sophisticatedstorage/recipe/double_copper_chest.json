@@ -6,7 +6,6 @@
     }
   ],
   "type": "sophisticatedstorage:double_chest_tier_upgrade",
-  "category": "misc",
   "key": {
     "B": "#c:storage_blocks/copper",
     "C": "#c:ingots/copper",
@@ -18,7 +17,6 @@
     "CBC"
   ],
   "result": {
-    "count": 1,
     "id": "sophisticatedstorage:copper_chest"
   }
 }

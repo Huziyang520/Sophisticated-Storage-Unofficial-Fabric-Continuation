@@ -1,17 +1,11 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "sophisticatedcore:item_enabled",
-      "itemRegistryName": "sophisticatedstorage:storage_output"
-    }
-  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_base_tier_wooden_storage": {
       "conditions": {
         "items": [
           {
-            "items": "#sophisticatedstorage:base_tier_wooden_storage"
+            "items": "sophisticatedstorage:barrel"
           }
         ]
       },
@@ -19,7 +13,26 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "sophisticatedstorage:storage_output"
+        "recipes": {
+          "type": "minecraft:crafting_shaped",
+          "key": {
+            "B": {
+              "fabric:type": "sophisticatedstorage:base_tier_wooden_storage"
+            },
+            "G": "#c:ingots/gold",
+            "P": "#minecraft:planks",
+            "R": "minecraft:repeater",
+            "S": "#c:stones"
+          },
+          "pattern": [
+            "SGS",
+            "PBP",
+            "SRS"
+          ],
+          "result": {
+            "id": "sophisticatedstorage:storage_output"
+          }
+        }
       },
       "trigger": "minecraft:recipe_unlocked"
     }

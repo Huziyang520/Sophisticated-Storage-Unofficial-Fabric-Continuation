@@ -1,10 +1,4 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "sophisticatedcore:item_enabled",
-      "itemRegistryName": "sophisticatedstorage:limited_barrel_1"
-    }
-  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_cherry_plank": {
@@ -19,7 +13,25 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "sophisticatedstorage:cherry_limited_barrel_1"
+        "recipes": {
+          "type": "minecraft:crafting_shaped",
+          "key": {
+            "P": "minecraft:cherry_planks",
+            "R": "minecraft:redstone_torch",
+            "S": "minecraft:cherry_slab"
+          },
+          "pattern": [
+            "PSP",
+            "PRP",
+            "PPP"
+          ],
+          "result": {
+            "components": {
+              "sophisticatedstorage:wood_type": "cherry"
+            },
+            "id": "sophisticatedstorage:limited_barrel_1"
+          }
+        }
       },
       "trigger": "minecraft:recipe_unlocked"
     }

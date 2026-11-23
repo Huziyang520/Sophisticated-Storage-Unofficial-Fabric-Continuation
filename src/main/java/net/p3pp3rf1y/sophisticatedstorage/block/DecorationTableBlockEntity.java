@@ -12,7 +12,6 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.Identifier;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.ProblemReporter;
@@ -624,7 +623,7 @@ public class DecorationTableBlockEntity extends BlockEntity {
 				return List.of(new ItemStack(ModBlocks.LIMITED_BARREL_3_ITEM.get()), new ItemStack(ModBlocks.CHEST_ITEM.get()), new ItemStack(ModBlocks.SHULKER_BOX_ITEM.get()));
 			}
 		});
-		ITEM_DECORATORS.put(stack -> stack.is(ItemTags.DYEABLE), new IItemDecorator() {
+		ITEM_DECORATORS.put(stack -> stack.has(DataComponents.DYED_COLOR), new IItemDecorator() {
 			@Override
 			public boolean supportsMaterials(ItemStack input) {
 				return false;

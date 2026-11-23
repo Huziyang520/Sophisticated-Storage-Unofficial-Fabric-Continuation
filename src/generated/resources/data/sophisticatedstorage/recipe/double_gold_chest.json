@@ -6,7 +6,6 @@
     }
   ],
   "type": "sophisticatedstorage:double_chest_tier_upgrade",
-  "category": "misc",
   "key": {
     "B": "#c:storage_blocks/gold",
     "G": "#c:ingots/gold",
@@ -18,7 +17,6 @@
     "GBG"
   ],
   "result": {
-    "count": 1,
     "id": "sophisticatedstorage:gold_chest"
   }
 }

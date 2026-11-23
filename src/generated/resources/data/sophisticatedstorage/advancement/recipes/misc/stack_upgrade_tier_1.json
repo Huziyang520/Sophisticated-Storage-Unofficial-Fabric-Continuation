@@ -1,15 +1,23 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "sophisticatedcore:item_enabled",
-      "itemRegistryName": "sophisticatedstorage:stack_upgrade_tier_1"
-    }
-  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "sophisticatedstorage:stack_upgrade_tier_1"
+        "recipes": {
+          "type": "minecraft:crafting_shaped",
+          "key": {
+            "B": "sophisticatedstorage:upgrade_base",
+            "L": "#minecraft:logs"
+          },
+          "pattern": [
+            "LLL",
+            "LBL",
+            "LLL"
+          ],
+          "result": {
+            "id": "sophisticatedstorage:stack_upgrade_tier_1"
+          }
+        }
       },
       "trigger": "minecraft:recipe_unlocked"
     },

@@ -1,16 +1,18 @@
 package net.p3pp3rf1y.sophisticatedstorage.data;
 
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootSubProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.storage.loot.LootContextArg;
 import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.CopyNameFunction;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValue;
 import net.p3pp3rf1y.sophisticatedstorage.init.ModBlocks;
@@ -19,23 +21,13 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
-public class StorageBlockLootProvider extends LootTableProvider {
-	StorageBlockLootProvider(FabricDataOutput packOutput, CompletableFuture<HolderLookup.Provider> registries) {
-		super(packOutput, Set.of(),
-				List.of(
-						new SubProviderEntry((output) -> new SubProvider(packOutput, registries), LootContextParamSets.BLOCK)
-				),
-				registries
-		);
+public class StorageBlockLootProvider extends FabricBlockLootSubProvider {
+	StorageBlockLootProvider(FabricPackOutput packOutput, CompletableFuture<HolderLookup.Provider> registries) {
+		super(packOutput, registries);
 	}
 
-	private static class SubProvider extends FabricBlockLootTableProvider {
-		protected SubProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-			super(output, registries);
-		}
-
-		@Override
-		public void generate() {
+	@Override
+	public void generate() {
 			add(ModBlocks.BARREL.get(), dropStorageWithContents(ModBlocks.BARREL_ITEM.get()));
 			add(ModBlocks.COPPER_BARREL.get(), dropStorageWithContents(ModBlocks.COPPER_BARREL_ITEM.get()));
 			add(ModBlocks.IRON_BARREL.get(), dropStorageWithContents(ModBlocks.IRON_BARREL_ITEM.get()));
@@ -91,7 +83,7 @@ public class StorageBlockLootProvider extends LootTableProvider {
 		private static LootTable.Builder dropStorageWithContents(Item storageItem) {
 			LootPool.Builder pool = LootPool.lootPool().setRolls(Holder.direct(new ConstantValue(1)))
 					.add(LootItem.lootTableItem(storageItem))
-					.apply(CopyNameFunction.copyName(CopyNameFunction.NameSource.BLOCK_ENTITY))
+					.apply(CopyNameFunction.copyName(LootContext.BlockEntityTarget.BLOCK_ENTITY))
 					.apply(CopyStorageDataFunction.builder());
 			return LootTable.lootTable().withPool(pool);
 		}
@@ -103,6 +95,5 @@ public class StorageBlockLootProvider extends LootTableProvider {
 						.add(LootItem.lootTableItem(item))
 					)
 			);
-		}
 	}
 }

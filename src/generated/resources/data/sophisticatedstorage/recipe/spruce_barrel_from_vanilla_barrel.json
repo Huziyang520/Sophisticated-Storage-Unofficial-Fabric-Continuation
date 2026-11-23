@@ -6,7 +6,6 @@
     }
   ],
   "type": "minecraft:crafting_shapeless",
-  "category": "misc",
   "ingredients": [
     "minecraft:barrel",
     "minecraft:redstone_torch"
@@ -15,7 +14,6 @@
     "components": {
       "sophisticatedstorage:wood_type": "spruce"
     },
-    "count": 1,
     "id": "sophisticatedstorage:barrel"
   }
 }

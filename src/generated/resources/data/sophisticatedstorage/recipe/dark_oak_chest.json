@@ -6,7 +6,6 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "P": "minecraft:dark_oak_planks",
     "R": "minecraft:redstone_torch"
@@ -20,7 +19,6 @@
     "components": {
       "sophisticatedstorage:wood_type": "dark_oak"
     },
-    "count": 1,
     "id": "sophisticatedstorage:chest"
   }
 }

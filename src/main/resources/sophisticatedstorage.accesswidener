@@ -50,7 +50,9 @@ accessible method net/minecraft/world/inventory/Slot onSwapCraft (I)V
 
 
 transitive-accessible field net/minecraft/world/item/crafting/ShapedRecipe pattern Lnet/minecraft/world/item/crafting/ShapedRecipePattern;
-transitive-accessible field net/minecraft/world/item/crafting/ShapedRecipe result Lnet/minecraft/world/item/crafting/ItemStackTemplate;
+transitive-accessible field net/minecraft/world/item/crafting/ShapedRecipe result Lnet/minecraft/world/item/ItemStackTemplate;
+transitive-accessible field net/minecraft/world/item/crafting/ShapelessRecipe result Lnet/minecraft/world/item/ItemStackTemplate;
+transitive-accessible field net/minecraft/world/item/crafting/ShapelessRecipe ingredients Ljava/util/List;
 
 transitive-accessible field net/minecraft/world/item/ItemStack components Lnet/minecraft/core/component/PatchedDataComponentMap;
 
@@ -71,3 +73,10 @@ accessible field net/minecraft/world/entity/player/Inventory selected I
 mutable field net/minecraft/world/entity/player/Inventory selected I
 
 accessible method net/minecraft/core/cauldron/CauldronInteraction$Dispatcher put (Lnet/minecraft/world/item/Item;Lnet/minecraft/core/cauldron/CauldronInteraction;)V
+
+accessible field net/minecraft/client/multiplayer/MultiPlayerGameMode destroyDelay I
+mutable field net/minecraft/client/multiplayer/MultiPlayerGameMode destroyDelay I
+
+accessible field net/minecraft/world/level/block/entity/ShulkerBoxBlockEntity openCount I
+accessible field net/minecraft/world/level/block/entity/BarrelBlockEntity openersCounter Lnet/minecraft/world/level/block/entity/ContainerOpenersCounter;
+accessible field net/minecraft/world/level/block/entity/ChestBlockEntity openersCounter Lnet/minecraft/world/level/block/entity/ContainerOpenersCounter;

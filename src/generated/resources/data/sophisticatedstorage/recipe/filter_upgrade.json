@@ -6,7 +6,6 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "B": "sophisticatedstorage:upgrade_base",
     "R": "#c:dusts/redstone",
@@ -18,7 +17,6 @@
     "RSR"
   ],
   "result": {
-    "count": 1,
     "id": "sophisticatedstorage:filter_upgrade"
   }
 }

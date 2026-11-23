@@ -6,7 +6,6 @@
     }
   ],
   "type": "sophisticatedstorage:storage_tier_upgrade",
-  "category": "misc",
   "key": {
     "I": "#c:ingots/iron",
     "S": "sophisticatedstorage:copper_barrel"
@@ -17,7 +16,6 @@
     " I "
   ],
   "result": {
-    "count": 1,
     "id": "sophisticatedstorage:iron_barrel"
   }
 }

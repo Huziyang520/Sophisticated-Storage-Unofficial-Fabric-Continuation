@@ -6,7 +6,6 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "I": "#c:ingots/iron",
     "S": "sophisticatedstorage:auto_smelting_upgrade",
@@ -18,7 +17,6 @@
     "TTT"
   ],
   "result": {
-    "count": 1,
     "id": "sophisticatedstorage:auto_blasting_upgrade"
   }
 }

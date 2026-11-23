@@ -39,11 +39,20 @@ public class LimitedBarrelBlockEntity extends BarrelBlockEntity implements ICoun
 	private Map<Integer, DyeColor> slotColors = new HashMap<>();
 	private boolean showCounts = true;
 	private boolean showFillLevels = false;
+	private boolean useLightInFrontForFrontRender = true;
 
 	public LimitedBarrelBlockEntity(BlockPos pos, BlockState state) {
 		super(pos, state, ModBlocks.LIMITED_BARREL_BLOCK_ENTITY_TYPE.get());
 		registerUpgradeDefaults();
 		registerClientNotificationOnCountChange();
+	}
+
+	public void setUseLightInFrontForFrontRender(boolean useLightInFrontForFrontRender) {
+		this.useLightInFrontForFrontRender = useLightInFrontForFrontRender;
+	}
+
+	public boolean shouldUseLightInFrontForFrontRender() {
+		return useLightInFrontForFrontRender;
 	}
 
 	private void registerUpgradeDefaults() {
@@ -226,9 +235,9 @@ public class LimitedBarrelBlockEntity extends BarrelBlockEntity implements ICoun
 
 		if (player.getInventory().add(stackTaken)) {
 			//noinspection ConstantConditions
-			getLevel().playSound(null, getBlockPos(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, .2f, (RandHelper.getRandomMinusOneToOne(getLevel().random) * .7f + 1) * 2);
+			getLevel().playSound(null, getBlockPos(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, .2f, (RandHelper.getRandomMinusOneToOne(getLevel().getRandom()) * .7f + 1) * 2);
 		} else {
-			player.drop(stackTaken, false);
+			player.drop(stackTaken, false, net.minecraft.util.Prediction.PREDICTED);
 		}
 		return true;
 	}

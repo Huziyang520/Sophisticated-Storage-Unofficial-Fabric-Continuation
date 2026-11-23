@@ -6,7 +6,6 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "A": "minecraft:golden_apple",
     "B": "sophisticatedstorage:upgrade_base",
@@ -20,7 +19,6 @@
     " E "
   ],
   "result": {
-    "count": 1,
     "id": "sophisticatedstorage:feeding_upgrade"
   }
 }

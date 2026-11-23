@@ -1,24 +1,32 @@
 package net.p3pp3rf1y.sophisticatedstorage.compat.rei;
 
-import net.minecraft.core.NonNullList;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.*;
-import net.p3pp3rf1y.sophisticatedcore.compat.jei.ClientRecipeHelper;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.item.crafting.ShapedRecipePattern;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.p3pp3rf1y.sophisticatedcore.compat.rei.subtypes.PropertyBasedSubtypeInterpreter;
 import net.p3pp3rf1y.sophisticatedstorage.SophisticatedStorage;
+import net.p3pp3rf1y.sophisticatedstorage.compat.ClientRecipeHelper;
 import net.p3pp3rf1y.sophisticatedstorage.crafting.DoubleChestTierUpgradeRecipe;
 import net.p3pp3rf1y.sophisticatedstorage.crafting.DoubleChestTierUpgradeShapelessRecipe;
 import net.p3pp3rf1y.sophisticatedstorage.crafting.StorageTierUpgradeRecipe;
 import net.p3pp3rf1y.sophisticatedstorage.crafting.StorageTierUpgradeShapelessRecipe;
 import net.p3pp3rf1y.sophisticatedstorage.item.ChestBlockItem;
 import net.p3pp3rf1y.sophisticatedstorage.item.StorageBlockItem;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,36 +38,28 @@ public class TierUpgradeRecipesMaker {
 	}
 
 	public static List<RecipeHolder<CraftingRecipe>> getShapedCraftingRecipes(Function<ItemStack, Optional<PropertyBasedSubtypeInterpreter>> subtypeInterpreterGetter) {
-		RecipeConstructor<StorageTierUpgradeRecipe> constructRecipe = (originalRecipe, ingredients, result) -> {
-			ShapedRecipePattern pattern = new ShapedRecipePattern(originalRecipe.getWidth(), originalRecipe.getHeight(), ingredients, Optional.empty());
-			return new ShapedRecipe("", CraftingBookCategory.MISC, pattern, result);
-		};
-		List<RecipeHolder<CraftingRecipe>> craftingRecipes = getCraftingRecipes(constructRecipe, StorageTierUpgradeRecipe.class, TierUpgradeRecipesMaker::getStorageItems, subtypeInterpreterGetter);
-		RecipeConstructor<DoubleChestTierUpgradeRecipe> constructDoubleChestRecipe = (originalRecipe, ingredients, result) -> {
-			ShapedRecipePattern pattern = new ShapedRecipePattern(originalRecipe.getWidth(), originalRecipe.getHeight(), ingredients, Optional.empty());
-			return new ShapedRecipe("", CraftingBookCategory.MISC, pattern, result);
-		};
-		craftingRecipes.addAll(getCraftingRecipes(constructDoubleChestRecipe, DoubleChestTierUpgradeRecipe.class, TierUpgradeRecipesMaker::getDoubleChestItems, subtypeInterpreterGetter));
+		List<RecipeHolder<CraftingRecipe>> craftingRecipes = new ArrayList<>(getCraftingRecipes(StorageTierUpgradeRecipe.class,
+				TierUpgradeRecipesMaker::getStorageItems, subtypeInterpreterGetter, true));
+		craftingRecipes.addAll(getCraftingRecipes(DoubleChestTierUpgradeRecipe.class,
+				TierUpgradeRecipesMaker::getDoubleChestItems, subtypeInterpreterGetter, true));
 		return craftingRecipes;
 	}
 
 	public static List<RecipeHolder<CraftingRecipe>> getShapelessCraftingRecipes(Function<ItemStack, Optional<PropertyBasedSubtypeInterpreter>> getSubtypeInterpreter) {
-		RecipeConstructor<StorageTierUpgradeShapelessRecipe> constructRecipe = (originalRecipe, ingredients, result) -> new ShapelessRecipe("", CraftingBookCategory.MISC, result, ingredients);
-		List<RecipeHolder<CraftingRecipe>> craftingRecipes = getCraftingRecipes(constructRecipe, StorageTierUpgradeShapelessRecipe.class, TierUpgradeRecipesMaker::getStorageItems, getSubtypeInterpreter);
-		RecipeConstructor<DoubleChestTierUpgradeShapelessRecipe> constructDoubleChestRecipe = (originalRecipe, ingredients, result) -> new ShapelessRecipe("", CraftingBookCategory.MISC, result, ingredients);
-		craftingRecipes.addAll(getCraftingRecipes(constructDoubleChestRecipe, DoubleChestTierUpgradeShapelessRecipe.class, TierUpgradeRecipesMaker::getDoubleChestItems, getSubtypeInterpreter));
+		List<RecipeHolder<CraftingRecipe>> craftingRecipes = new ArrayList<>(getCraftingRecipes(StorageTierUpgradeShapelessRecipe.class,
+				TierUpgradeRecipesMaker::getStorageItems, getSubtypeInterpreter, false));
+		craftingRecipes.addAll(getCraftingRecipes(DoubleChestTierUpgradeShapelessRecipe.class,
+				TierUpgradeRecipesMaker::getDoubleChestItems, getSubtypeInterpreter, false));
 		return craftingRecipes;
 	}
 
-	@NotNull
-	private static <T extends CraftingRecipe> List<RecipeHolder<CraftingRecipe>> getCraftingRecipes(RecipeConstructor<T> constructRecipe, Class<T> originalRecipeClass,
-																									Function<CraftingRecipe, List<ItemStack>> getStorageItems,
-																									Function<ItemStack, Optional<PropertyBasedSubtypeInterpreter>> getSubtypeInterpreter) {
+	private static <T extends CraftingRecipe> List<RecipeHolder<CraftingRecipe>> getCraftingRecipes(Class<T> originalRecipeClass,
+			Function<CraftingRecipe, List<ItemStack>> getStorageItems,
+			Function<ItemStack, Optional<PropertyBasedSubtypeInterpreter>> getSubtypeInterpreter, boolean shaped) {
 		return ClientRecipeHelper.transformAllRecipesOfTypeIntoMultiple(RecipeType.CRAFTING, originalRecipeClass, recipe -> {
 			List<RecipeHolder<CraftingRecipe>> itemGroupRecipes = new ArrayList<>();
 			getStorageItems.apply(recipe).forEach(storageItem -> {
-				NonNullList<Ingredient> ingredients = recipe.getIngredients();
-				CraftingContainer craftinginventory = new TransientCraftingContainer(new AbstractContainerMenu(null, -1) {
+				TransientCraftingContainer craftinginventory = new TransientCraftingContainer(new AbstractContainerMenu(null, -1) {
 					@Override
 					public ItemStack quickMoveStack(Player player, int index) {
 						return ItemStack.EMPTY;
@@ -69,17 +69,19 @@ public class TierUpgradeRecipesMaker {
 						return false;
 					}
 				}, 3, 3);
-				NonNullList<Ingredient> ingredientsCopy = NonNullList.createWithCapacity(ingredients.size());
+
+				List<Ingredient> sourceIngredients = recipe.placementInfo().ingredients();
+				List<Ingredient> ingredientsCopy = new ArrayList<>(sourceIngredients.size());
 				int i = 0;
-				for (Ingredient ingredient : ingredients) {
-					ItemStack[] ingredientItems = ingredient.getItems();
-					if (ingredientItems.length == 1 && storageItem.getItem() == ingredientItems[0].getItem()) {
-						ingredientsCopy.add(i, Ingredient.of(storageItem));
+				for (Ingredient ingredient : sourceIngredients) {
+					List<ItemStack> ingredientItems = ingredient.items().map(holder -> new ItemStack(holder.value())).toList();
+					if (ingredientItems.size() == 1 && storageItem.getItem() == ingredientItems.getFirst().getItem()) {
+						ingredientsCopy.add(Ingredient.of(storageItem.getItem()));
 						craftinginventory.setItem(i, storageItem.copy());
 					} else {
-						ingredientsCopy.add(i, ingredient);
-						if (!ingredient.isEmpty()) {
-							craftinginventory.setItem(i, ingredientItems[0]);
+						ingredientsCopy.add(ingredient);
+						if (!ingredient.isEmpty() && !ingredientItems.isEmpty()) {
+							craftinginventory.setItem(i, ingredientItems.getFirst());
 						}
 					}
 					i++;
@@ -91,18 +93,27 @@ public class TierUpgradeRecipesMaker {
 								+ "_to_"
 								+ getSubtypeInterpreter.apply(result).map(interpreter -> interpreter.getRegistrySanitizedItemString(result)).orElse("")
 				);
-				itemGroupRecipes.add(new RecipeHolder<>(id, constructRecipe.construct(recipe, ingredientsCopy, result)));
+
+				CraftingRecipe displayRecipe;
+				if (shaped && recipe instanceof ShapedRecipe shapedRecipe) {
+					List<Optional<Ingredient>> optionalIngredients = ingredientsCopy.stream().map(Optional::of).toList();
+					ShapedRecipePattern pattern = new ShapedRecipePattern(shapedRecipe.getWidth(), shapedRecipe.getHeight(), optionalIngredients, Optional.empty());
+					displayRecipe = new ShapedRecipe(RecipeBuilder.createCraftingCommonInfo(true),
+							new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""), pattern, ItemStackTemplate.fromNonEmptyStack(result));
+				} else {
+					displayRecipe = new ShapelessRecipe(RecipeBuilder.createCraftingCommonInfo(true),
+							new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""), ItemStackTemplate.fromNonEmptyStack(result), ingredientsCopy);
+				}
+				itemGroupRecipes.add(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, id), displayRecipe));
 			});
 			return itemGroupRecipes;
 		});
 	}
 
 	private static List<ItemStack> getDoubleChestItems(CraftingRecipe recipe) {
-		NonNullList<ItemStack> doubleChestItems = NonNullList.create();
-		for (Ingredient ingredient : recipe.getIngredients()) {
-			ItemStack[] ingredientItems = ingredient.getItems();
-
-			for (ItemStack ingredientItem : ingredientItems) {
+		List<ItemStack> doubleChestItems = new ArrayList<>();
+		for (Ingredient ingredient : recipe.placementInfo().ingredients()) {
+			ingredient.items().map(holder -> new ItemStack(holder.value())).forEach(ingredientItem -> {
 				Item item = ingredientItem.getItem();
 				if (item instanceof ChestBlockItem chestBlockItem) {
 					chestBlockItem.addCreativeTabItems(stack -> {
@@ -110,29 +121,21 @@ public class TierUpgradeRecipesMaker {
 						doubleChestItems.add(stack);
 					});
 				}
-			}
+			});
 		}
-
 		return doubleChestItems;
 	}
 
 	private static List<ItemStack> getStorageItems(CraftingRecipe recipe) {
-		NonNullList<ItemStack> storageItems = NonNullList.create();
-		for (Ingredient ingredient : recipe.getIngredients()) {
-			ItemStack[] ingredientItems = ingredient.getItems();
-
-			for (ItemStack ingredientItem : ingredientItems) {
+		List<ItemStack> storageItems = new ArrayList<>();
+		for (Ingredient ingredient : recipe.placementInfo().ingredients()) {
+			ingredient.items().map(holder -> new ItemStack(holder.value())).forEach(ingredientItem -> {
 				Item item = ingredientItem.getItem();
 				if (item instanceof StorageBlockItem storageBlockItem) {
 					storageBlockItem.addCreativeTabItems(storageItems::add);
 				}
-			}
+			});
 		}
-
 		return storageItems;
-	}
-
-	private interface RecipeConstructor<T extends Recipe<?>> {
-		CraftingRecipe construct(T originalRecipe, NonNullList<Ingredient> ingredients, ItemStack result);
 	}
 }

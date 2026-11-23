@@ -1,10 +1,4 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "sophisticatedcore:item_enabled",
-      "itemRegistryName": "sophisticatedstorage:gold_to_diamond_tier_upgrade"
-    }
-  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_redstone_torch": {
@@ -19,7 +13,21 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "sophisticatedstorage:gold_to_diamond_tier_upgrade"
+        "recipes": {
+          "type": "minecraft:crafting_shaped",
+          "key": {
+            "D": "#c:gems/diamond",
+            "R": "minecraft:redstone_torch"
+          },
+          "pattern": [
+            "DDD",
+            "DRD",
+            "DDD"
+          ],
+          "result": {
+            "id": "sophisticatedstorage:gold_to_diamond_tier_upgrade"
+          }
+        }
       },
       "trigger": "minecraft:recipe_unlocked"
     }

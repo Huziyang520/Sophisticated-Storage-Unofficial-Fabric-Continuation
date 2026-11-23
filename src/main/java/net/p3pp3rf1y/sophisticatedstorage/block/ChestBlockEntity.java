@@ -62,7 +62,7 @@ public class ChestBlockEntity extends WoodStorageBlockEntity {
 			chestLidController.shouldBeOpen(openCount > 0);
 		}
 
-		protected boolean isOwnContainer(Player player) {
+		public boolean isOwnContainer(Player player) {
 			if (player.containerMenu instanceof StorageContainerMenu storageContainerMenu) {
 				return storageContainerMenu.getStorageBlockEntity() == ChestBlockEntity.this;
 			} else {
@@ -400,7 +400,7 @@ public class ChestBlockEntity extends WoodStorageBlockEntity {
 		}
 
 		if (level instanceof ServerLevel serverLevel) {
-			serverLevel.getServer().tell(new TickTask(serverLevel.getServer().getTickCount(), () ->
+			serverLevel.getServer().schedule(new TickTask(serverLevel.getServer().getTickCount(), () ->
 					dropItems.forEach(itemStack -> Containers.dropItemStack(serverLevel, dropPosition.getX(), dropPosition.getY(), dropPosition.getZ(), itemStack)))
 			);
 		}

@@ -1,15 +1,25 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "sophisticatedcore:item_enabled",
-      "itemRegistryName": "sophisticatedstorage:stonecutter_upgrade"
-    }
-  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "sophisticatedstorage:stonecutter_upgrade"
+        "recipes": {
+          "type": "minecraft:crafting_shaped",
+          "key": {
+            "B": "sophisticatedstorage:upgrade_base",
+            "I": "#c:ingots/iron",
+            "R": "#c:dusts/redstone",
+            "S": "minecraft:stonecutter"
+          },
+          "pattern": [
+            " S ",
+            "IBI",
+            " R "
+          ],
+          "result": {
+            "id": "sophisticatedstorage:stonecutter_upgrade"
+          }
+        }
       },
       "trigger": "minecraft:recipe_unlocked"
     },

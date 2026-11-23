@@ -6,7 +6,6 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "E": "#c:ender_pearls",
     "P": "#minecraft:planks",
@@ -18,7 +17,6 @@
     "RS"
   ],
   "result": {
-    "count": 1,
     "id": "sophisticatedstorage:storage_link"
   }
 }

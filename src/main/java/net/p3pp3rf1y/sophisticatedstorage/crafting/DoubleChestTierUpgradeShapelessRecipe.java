@@ -1,9 +1,9 @@
 package net.p3pp3rf1y.sophisticatedstorage.crafting;
 
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.NormalCraftingRecipe;
 import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -25,11 +25,12 @@ import java.util.Optional;
  * 26.3 keeps the wrapped shapeless recipe's result and ingredients private, so this delegates
  * to the wrapped recipe instead of rebuilding it in the constructor.
  */
-public class DoubleChestTierUpgradeShapelessRecipe extends NormalCraftingRecipe implements IWrapperRecipe<ShapelessRecipe> {
+public class DoubleChestTierUpgradeShapelessRecipe extends ShapelessRecipe implements IWrapperRecipe<ShapelessRecipe> {
 	private final ShapelessRecipe compose;
 
 	public DoubleChestTierUpgradeShapelessRecipe(ShapelessRecipe compose) {
-		super(new Recipe.CommonInfo(compose.showNotification()), new CraftingRecipe.CraftingBookInfo(compose.category(), compose.group()));
+		super(new Recipe.CommonInfo(compose.showNotification()), new CraftingRecipe.CraftingBookInfo(compose.category(), compose.group()),
+				compose.result, compose.ingredients);
 		this.compose = compose;
 	}
 
@@ -83,8 +84,8 @@ public class DoubleChestTierUpgradeShapelessRecipe extends NormalCraftingRecipe 
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public RecipeSerializer<? extends NormalCraftingRecipe> getSerializer() {
-		return (RecipeSerializer<? extends NormalCraftingRecipe>) ModBlocks.DOUBLE_CHEST_TIER_UPGRADE_SHAPELESS_RECIPE_SERIALIZER.get();
+	public RecipeSerializer<ShapelessRecipe> getSerializer() {
+		return (RecipeSerializer<ShapelessRecipe>) (RecipeSerializer<?>) ModBlocks.DOUBLE_CHEST_TIER_UPGRADE_SHAPELESS_RECIPE_SERIALIZER.get();
 	}
 
 	public static RecipeSerializer<DoubleChestTierUpgradeShapelessRecipe> createSerializer() {

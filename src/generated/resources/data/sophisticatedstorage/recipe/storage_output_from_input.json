@@ -6,12 +6,10 @@
     }
   ],
   "type": "minecraft:crafting_shapeless",
-  "category": "misc",
   "ingredients": [
     "sophisticatedstorage:storage_input"
   ],
   "result": {
-    "count": 1,
     "id": "sophisticatedstorage:storage_output"
   }
 }

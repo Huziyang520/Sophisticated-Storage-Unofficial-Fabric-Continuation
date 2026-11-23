@@ -1,10 +1,4 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "sophisticatedcore:item_enabled",
-      "itemRegistryName": "sophisticatedstorage:limited_barrel_2"
-    }
-  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_mangrove_plank": {
@@ -19,7 +13,25 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "sophisticatedstorage:mangrove_limited_barrel_2"
+        "recipes": {
+          "type": "minecraft:crafting_shaped",
+          "key": {
+            "P": "minecraft:mangrove_planks",
+            "R": "minecraft:redstone_torch",
+            "S": "minecraft:mangrove_slab"
+          },
+          "pattern": [
+            "PPP",
+            "SRS",
+            "PPP"
+          ],
+          "result": {
+            "components": {
+              "sophisticatedstorage:wood_type": "mangrove"
+            },
+            "id": "sophisticatedstorage:limited_barrel_2"
+          }
+        }
       },
       "trigger": "minecraft:recipe_unlocked"
     }

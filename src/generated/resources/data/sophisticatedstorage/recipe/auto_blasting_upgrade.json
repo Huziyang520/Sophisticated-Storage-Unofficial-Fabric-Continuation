@@ -6,7 +6,6 @@
     }
   ],
   "type": "sophisticatedcore:upgrade_next_tier",
-  "category": "misc",
   "key": {
     "D": "#c:gems/diamond",
     "G": "#c:ingots/gold",
@@ -20,7 +19,6 @@
     "GHG"
   ],
   "result": {
-    "count": 1,
     "id": "sophisticatedstorage:auto_blasting_upgrade"
   }
 }

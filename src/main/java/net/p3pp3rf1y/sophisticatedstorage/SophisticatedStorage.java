@@ -46,6 +46,10 @@ public class SophisticatedStorage implements ModInitializer {
 		return Identifier.parse(getRegistryName(regName));
 	}
 
+	public static Identifier getIdentifier(String path) {
+		return getRL(path);
+	}
+
 	public static String getRegistryName(String regName) {
 		return MOD_ID + ":" + regName;
 	}

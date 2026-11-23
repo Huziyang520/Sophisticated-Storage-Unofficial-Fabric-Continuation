@@ -76,7 +76,7 @@ public class ShulkerBoxBlock extends StorageBlockBase implements IAdditionalDrop
 		BlockBehaviour.StatePredicate suffocating = (state, blockGetter, pos) -> isClosed(blockGetter, pos);
 		BlockBehaviour.StateArgumentPredicate<AABB> viewBlocking = (state, blockGetter, pos, aabb) -> isClosed(blockGetter, pos);
 		return RegistryRegistrationContext.blockProperties().strength(2.0F, explosionResistance).dynamicShape().noOcclusion()
-				.isSuffocating(suffocating).isViewBlocking(viewBlocking).pushReaction(PushReaction.DESTROY).mapColor(DyeColor.PURPLE);
+				.isSuffocating(suffocating).isViewBlocking(viewBlocking).pushReaction(PushReaction.POPPED).mapColor(DyeColor.PURPLE);
 	}
 
 	private static boolean isClosed(BlockGetter blockGetter, BlockPos pos) {
@@ -126,7 +126,7 @@ public class ShulkerBoxBlock extends StorageBlockBase implements IAdditionalDrop
 		player.awardStat(Stats.CUSTOM.get(Stats.OPEN_SHULKER_BOX));
 		player.sophisticatedCore_openMenu(new SimpleMenuProvider((w, p, pl) -> new StorageContainerMenu(w, pl, pos),
 				WorldHelper.getBlockEntity(level, pos, StorageBlockEntity.class).map(StorageBlockEntity::getDisplayName).orElse(Component.empty())), pos);
-		PiglinAi.angerNearbyPiglins(player, true);
+		PiglinAi.angerNearbyPiglins((net.minecraft.server.level.ServerLevel) level, player, true);
 		return InteractionResult.CONSUME;
 	}
 
@@ -291,7 +291,7 @@ public class ShulkerBoxBlock extends StorageBlockBase implements IAdditionalDrop
 	@SuppressWarnings("deprecation")
 	@Override
 	public RenderShape getRenderShape(BlockState state) {
-		return RenderShape.MODEL;
+		return RenderShape.INVISIBLE;
 	}
 
 	@Override
@@ -339,7 +339,7 @@ public class ShulkerBoxBlock extends StorageBlockBase implements IAdditionalDrop
 	public boolean sophisticatedCore_addRunningEffects(BlockState state, Level level, BlockPos pos, Entity entity) {
 		Vec3 vec3 = entity.getDeltaMovement();
 		level.addParticle(new CustomTintTerrainParticleData(state, pos),
-				entity.getX() + (level.random.nextDouble() - 0.5D) * entity.getBbWidth(), entity.getY() + 0.1D, entity.getZ() + (level.random.nextDouble() - 0.5D) * entity.getBbWidth(),
+				entity.getX() + (level.getRandom().nextDouble() - 0.5D) * entity.getBbWidth(), entity.getY() + 0.1D, entity.getZ() + (level.getRandom().nextDouble() - 0.5D) * entity.getBbWidth(),
 				vec3.x * -4.0D, 1.5D, vec3.z * -4.0D);
 		return true;
 	}

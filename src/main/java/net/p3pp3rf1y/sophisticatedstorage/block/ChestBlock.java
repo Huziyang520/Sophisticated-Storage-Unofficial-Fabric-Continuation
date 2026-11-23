@@ -105,7 +105,7 @@ public class ChestBlock extends WoodStorageBlockBase implements SimpleWaterlogge
 
 	@Override
 	public RenderShape getRenderShape(BlockState state) {
-		return RenderShape.MODEL;
+		return RenderShape.INVISIBLE;
 	}
 
 	@Override
@@ -301,7 +301,7 @@ public class ChestBlock extends WoodStorageBlockBase implements SimpleWaterlogge
 
 			player.sophisticatedCore_openMenu(new SimpleMenuProvider((w, p, pl) -> new StorageContainerMenu(w, pl, mainChestPos), b.getDisplayName()), mainChestPos);
 
-			PiglinAi.angerNearbyPiglins(player, true);
+			PiglinAi.angerNearbyPiglins((net.minecraft.server.level.ServerLevel) level, player, true);
 
 			return InteractionResult.CONSUME;
 		}).orElse(InteractionResult.PASS);

@@ -1,15 +1,24 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "sophisticatedcore:item_enabled",
-      "itemRegistryName": "sophisticatedstorage:filter_upgrade"
-    }
-  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "sophisticatedstorage:filter_upgrade"
+        "recipes": {
+          "type": "minecraft:crafting_shaped",
+          "key": {
+            "B": "sophisticatedstorage:upgrade_base",
+            "R": "#c:dusts/redstone",
+            "S": "#c:strings"
+          },
+          "pattern": [
+            "RSR",
+            "SBS",
+            "RSR"
+          ],
+          "result": {
+            "id": "sophisticatedstorage:filter_upgrade"
+          }
+        }
       },
       "trigger": "minecraft:recipe_unlocked"
     },

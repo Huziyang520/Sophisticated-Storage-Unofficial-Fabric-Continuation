@@ -6,13 +6,11 @@
     }
   ],
   "type": "minecraft:crafting_shapeless",
-  "category": "misc",
   "ingredients": [
     "sophisticatedstorage:basic_to_diamond_tier_upgrade",
     "#c:ingots/netherite"
   ],
   "result": {
-    "count": 1,
     "id": "sophisticatedstorage:basic_to_netherite_tier_upgrade"
   }
 }

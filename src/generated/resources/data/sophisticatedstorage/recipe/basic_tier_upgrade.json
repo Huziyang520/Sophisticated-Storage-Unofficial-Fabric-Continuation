@@ -6,7 +6,6 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "R": "minecraft:redstone_torch",
     "S": "minecraft:stick"
@@ -17,7 +16,6 @@
     " S "
   ],
   "result": {
-    "count": 1,
     "id": "sophisticatedstorage:basic_tier_upgrade"
   }
 }

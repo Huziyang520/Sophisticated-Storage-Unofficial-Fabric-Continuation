@@ -11,9 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.p3pp3rf1y.sophisticatedcore.controller.ControllerBlockEntityBase;
 import net.p3pp3rf1y.sophisticatedcore.inventory.CachedFailedInsertInventoryHandler;
-import net.p3pp3rf1y.sophisticatedcore.util.Capabilities;
-import net.p3pp3rf1y.sophisticatedcore.util.CapabilityHelper;
-import net.p3pp3rf1y.sophisticatedcore.util.InventoryHelper;
+import net.minecraft.world.entity.player.Inventory;
 import net.p3pp3rf1y.sophisticatedcore.util.WorldHelper;
 import net.p3pp3rf1y.sophisticatedstorage.init.ModBlocks;
 
@@ -40,16 +38,21 @@ public class ControllerBlockEntity extends ControllerBlockEntityBase implements 
 		boolean doubleClick = gameTime - lastDepositTime < 10;
 		lastDepositTime = gameTime;
 		if (doubleClick) {
-			CapabilityHelper.runOnCapability(player, Capabilities.ItemHandler.ENTITY, null,
-					playerInventory -> InventoryHelper.iterate(playerInventory, (slot, stack) -> {
-						if (canDepositStack(stack)) {
-							ItemStack resultStack = insertItem(stack, true, false);
-							int countToExtract = stack.getCount() - resultStack.getCount();
-							if (countToExtract > 0 && playerInventory.extractItem(slot, countToExtract, true).getCount() == countToExtract) {
-								insertItem(playerInventory.extractItem(slot, countToExtract, false), false, false);
-							}
-						}
-					}));
+			Inventory playerInventory = player.getInventory();
+			for (int slot = 0; slot < playerInventory.getContainerSize(); slot++) {
+				ItemStack stack = playerInventory.getItem(slot);
+				if (stack.isEmpty() || !canDepositStack(stack)) {
+					continue;
+				}
+				ItemStack resultStack = insertItem(stack.copy(), true, false);
+				int countToExtract = stack.getCount() - resultStack.getCount();
+				if (countToExtract > 0) {
+					ItemStack extracted = playerInventory.removeItem(slot, countToExtract);
+					if (!extracted.isEmpty()) {
+						insertItem(extracted, false, false);
+					}
+				}
+			}
 			return;
 		}
 

@@ -6,7 +6,6 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "B": "#c:storage_blocks/iron",
     "I": "#c:ingots/iron",
@@ -18,7 +17,6 @@
     " B "
   ],
   "result": {
-    "count": 1,
     "id": "sophisticatedstorage:stack_upgrade_tier_2"
   }
 }

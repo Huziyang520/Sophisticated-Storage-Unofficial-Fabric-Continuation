@@ -1,10 +1,4 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "sophisticatedcore:item_enabled",
-      "itemRegistryName": "sophisticatedstorage:stack_upgrade_tier_2"
-    }
-  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_stack_upgrade_tier_1_plus": {
@@ -19,7 +13,22 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "sophisticatedstorage:stack_upgrade_tier_2_from_tier_1_plus"
+        "recipes": {
+          "type": "minecraft:crafting_shaped",
+          "key": {
+            "B": "#c:storage_blocks/iron",
+            "I": "#c:ingots/iron",
+            "S": "sophisticatedstorage:stack_upgrade_tier_1_plus"
+          },
+          "pattern": [
+            " I ",
+            "ISI",
+            " B "
+          ],
+          "result": {
+            "id": "sophisticatedstorage:stack_upgrade_tier_2"
+          }
+        }
       },
       "trigger": "minecraft:recipe_unlocked"
     }

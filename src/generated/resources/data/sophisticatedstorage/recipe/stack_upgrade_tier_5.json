@@ -6,7 +6,6 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "B": "#c:storage_blocks/netherite",
     "N": "#c:ingots/netherite",
@@ -18,7 +17,6 @@
     "BNB"
   ],
   "result": {
-    "count": 1,
     "id": "sophisticatedstorage:stack_upgrade_tier_5"
   }
 }

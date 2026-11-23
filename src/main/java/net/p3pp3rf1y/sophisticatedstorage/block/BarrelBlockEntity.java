@@ -40,7 +40,7 @@ public class BarrelBlockEntity extends WoodStorageBlockEntity implements IMateri
 			//noop
 		}
 
-		protected boolean isOwnContainer(Player player) {
+		public boolean isOwnContainer(Player player) {
 			if (player.containerMenu instanceof StorageContainerMenu storageContainerMenu) {
 				return storageContainerMenu.getStorageBlockEntity() == BarrelBlockEntity.this;
 			} else {

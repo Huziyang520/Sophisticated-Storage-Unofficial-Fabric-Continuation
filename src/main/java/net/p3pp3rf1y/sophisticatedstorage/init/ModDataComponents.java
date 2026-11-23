@@ -21,7 +21,7 @@ import net.p3pp3rf1y.sophisticatedstorage.item.PaintbrushItem;
 import net.p3pp3rf1y.sophisticatedstorage.item.StorageToolItem;
 import net.p3pp3rf1y.sophisticatedstorage.item.WoodStorageBlockItem;
 
-import java.util.HashSet;
+import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -66,12 +66,20 @@ public class ModDataComponents {
 	private static final StreamCodec<FriendlyByteBuf, Set<Direction>> DIRECTION_SET_STREAM_CODEC = new StreamCodec<>() {
 		@Override
 		public Set<Direction> decode(FriendlyByteBuf buf) {
-			return buf.readCollection(HashSet::new, b -> b.readEnum(Direction.class));
+			int size = buf.readVarInt();
+			Set<Direction> directions = EnumSet.noneOf(Direction.class);
+			for (int i = 0; i < size; i++) {
+				directions.add(buf.readEnum(Direction.class));
+			}
+			return directions;
 		}
 
 		@Override
 		public void encode(FriendlyByteBuf buf, Set<Direction> directions) {
-			buf.writeCollection(directions, FriendlyByteBuf::writeEnum);
+			buf.writeVarInt(directions.size());
+			for (Direction direction : directions) {
+				buf.writeEnum(direction);
+			}
 		}
 	};
 

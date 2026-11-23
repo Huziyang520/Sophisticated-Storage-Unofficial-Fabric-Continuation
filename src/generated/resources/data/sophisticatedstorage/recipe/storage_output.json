@@ -6,7 +6,6 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "B": {
       "fabric:type": "sophisticatedstorage:base_tier_wooden_storage"
@@ -22,7 +21,6 @@
     "SRS"
   ],
   "result": {
-    "count": 1,
     "id": "sophisticatedstorage:storage_output"
   }
 }

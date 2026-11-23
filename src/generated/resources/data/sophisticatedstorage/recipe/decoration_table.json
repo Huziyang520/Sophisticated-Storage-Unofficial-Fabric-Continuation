@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "B": "sophisticatedstorage:upgrade_base",
     "L": "#minecraft:logs",
@@ -12,7 +11,6 @@
     "P P"
   ],
   "result": {
-    "count": 1,
     "id": "sophisticatedstorage:decoration_table"
   }
 }

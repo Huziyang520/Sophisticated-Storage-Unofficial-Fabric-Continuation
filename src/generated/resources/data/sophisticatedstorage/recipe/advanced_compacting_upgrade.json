@@ -6,7 +6,6 @@
     }
   ],
   "type": "sophisticatedcore:upgrade_next_tier",
-  "category": "misc",
   "key": {
     "C": "sophisticatedstorage:compacting_upgrade",
     "D": "#c:gems/diamond",
@@ -19,7 +18,6 @@
     "RRR"
   ],
   "result": {
-    "count": 1,
     "id": "sophisticatedstorage:advanced_compacting_upgrade"
   }
 }

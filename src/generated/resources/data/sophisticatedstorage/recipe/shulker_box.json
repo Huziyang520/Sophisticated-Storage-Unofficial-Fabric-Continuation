@@ -6,7 +6,6 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "C": "#c:chests",
     "R": "minecraft:redstone_torch",
@@ -18,7 +17,6 @@
     " S"
   ],
   "result": {
-    "count": 1,
     "id": "sophisticatedstorage:shulker_box"
   }
 }

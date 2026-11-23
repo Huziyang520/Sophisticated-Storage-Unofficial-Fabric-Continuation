@@ -4,9 +4,14 @@ import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -17,106 +22,150 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import org.jspecify.annotations.Nullable;
 
-import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 public class RenderHelper {
+	public static final CameraRenderState ZERO_POS_CAMERA_RENDER_STATE = new CameraRenderState();
+
 	private RenderHelper() {
 	}
 
-	private static final Cache<Integer, TextureAtlasSprite> SPRITE_CACHE = CacheBuilder.newBuilder().expireAfterAccess(1, TimeUnit.MINUTES).build();
+	private static final Cache<Integer, List<SpriteData>> SPRITE_CACHE = CacheBuilder.newBuilder().expireAfterAccess(1, TimeUnit.MINUTES).build();
 
 	public static TextureAtlasSprite getSprite(Identifier blockName, @Nullable Direction direction, RandomSource rand) {
+		return getSpriteData(blockName, direction, rand).sprite();
+	}
 
+	public static SpriteData getSpriteData(Identifier blockName, @Nullable Direction direction, RandomSource rand) {
+		return getSpriteDataList(blockName, direction, rand).getFirst();
+	}
+
+	public static List<SpriteData> getSpriteDataList(Identifier blockName, @Nullable Direction direction, RandomSource rand) {
 		int hash = blockName.hashCode();
 		hash = hash * 31 + (direction == null ? 0 : direction.hashCode());
 
-		TextureAtlasSprite sprite = SPRITE_CACHE.getIfPresent(hash);
-		if (sprite == null) {
-			sprite = parseSprite(blockName, direction, rand);
-			SPRITE_CACHE.put(hash, sprite);
+		List<SpriteData> spriteData = SPRITE_CACHE.getIfPresent(hash);
+		if (spriteData == null) {
+			spriteData = parseSpriteData(blockName, direction, rand);
+			SPRITE_CACHE.put(hash, spriteData);
 		}
-		return sprite;
+		return spriteData;
 	}
 
-	private static TextureAtlasSprite parseSprite(Identifier blockName, @Nullable Direction direction, RandomSource rand) {
+	private static List<SpriteData> parseSpriteData(Identifier blockName, @Nullable Direction direction, RandomSource rand) {
 		BlockState blockState = getDefaultBlockState(blockName);
 
-		TextureAtlasSprite sprite = parseSpriteFromModel(blockState, direction, rand);
+		List<SpriteData> spriteData = parseSpriteFromModel(blockState, direction, rand);
 
-		if (sprite == null) {
-			sprite = Minecraft.getInstance().getModelManager().getMissingModel().getParticleIcon();
+		if (spriteData.isEmpty()) {
+			spriteData = List.of(new SpriteData(
+					Minecraft.getInstance().getModelManager().getBlockStateModelSet().getParticleMaterial(Blocks.AIR.defaultBlockState()).sprite(), -1, false));
 		}
 
-		return sprite;
+		return spriteData;
 	}
 
 	@SuppressWarnings("java:S1874")
-	//need to call deprecated getQuads here as well just in case it was overriden by mods instead of the main one
-	@Nullable
-	private static TextureAtlasSprite parseSpriteFromModel(BlockState blockState, @Nullable Direction direction, RandomSource rand) {
-		TextureAtlasSprite sprite = null;
+	// need to call deprecated getQuads here as well just in case it was overriden by mods instead of the main one
+	private static List<SpriteData> parseSpriteFromModel(BlockState blockState, @Nullable Direction direction, RandomSource rand) {
+		List<SpriteData> spriteData = new ArrayList<>();
+		@Nullable
+		SpriteData fallbackSpriteData = null;
 
-		BakedModel blockModel = Minecraft.getInstance().getBlockRenderer().getBlockModel(blockState);
+		BlockStateModel blockModel = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(blockState);
+		ClientLevel level = Minecraft.getInstance().level;
+		if (level == null) {
+			return spriteData;
+		}
+
 		try {
-//			for (RenderType layer : blockModel.getRenderTypes(blockState, rand, ModelData.EMPTY)) {
-				List<BakedQuad> culledQuads = blockModel.getQuads(blockState, direction, rand);
-				if (!culledQuads.isEmpty()) {
-					return culledQuads.get(0).getSprite();
+			List<BlockStateModelPart> parts = new ArrayList<>();
+			blockModel.collectParts(rand, parts);
+
+			for (BlockStateModelPart part : parts) {
+				List<BakedQuad> quads = part.getQuads(direction);
+				if (!quads.isEmpty()) {
+					addSpriteData(spriteData, quads);
+					continue;
 				}
 
-				//noinspection deprecation
-				for (BakedQuad bakedQuad : blockModel.getQuads(blockState, null, rand)) {
-					if (sprite == null) {
-						sprite = bakedQuad.getSprite();
+				for (BakedQuad quad : part.getQuads(null)) {
+					if (fallbackSpriteData == null) {
+						fallbackSpriteData = getSpriteData(quad);
 					}
 
-					if (bakedQuad.getDirection() == direction) {
-						return bakedQuad.getSprite();
+					if (quad.direction() == direction) {
+						spriteData.add(getSpriteData(quad));
 					}
 				}
-//			}
+			}
 		} catch (Exception e) {
 			// NO OP
 		}
 
-		if (sprite == null) {
+		if (spriteData.isEmpty() && fallbackSpriteData != null) {
+			spriteData.add(fallbackSpriteData);
+		}
+
+		if (spriteData.isEmpty()) {
 			try {
-				sprite = blockModel.getParticleIcon();
+				spriteData.add(new SpriteData(blockModel.particleMaterial(level, BlockPos.ZERO, blockState).sprite(), -1, false));
 			} catch (Exception e) {
 				// NO OP
 			}
 		}
 
-		return sprite;
+		return List.copyOf(spriteData);
+	}
+
+	private static void addSpriteData(List<SpriteData> spriteData, List<BakedQuad> quads) {
+		for (BakedQuad quad : quads) {
+			spriteData.add(getSpriteData(quad));
+		}
+	}
+
+	private static SpriteData getSpriteData(BakedQuad quad) {
+		return new SpriteData(quad.materialInfo().sprite(), quad.materialInfo().tintIndex(), quad.materialInfo().layer().translucent());
+	}
+
+	public record SpriteData(TextureAtlasSprite sprite, int tintIndex, boolean translucent) {
 	}
 
 	private static BlockState getDefaultBlockState(Identifier blockName) {
 		return BuiltInRegistries.BLOCK.getOptional(blockName).map(Block::defaultBlockState).orElse(Blocks.AIR.defaultBlockState());
 	}
 
-	static void renderQuad(VertexConsumer consumer, Matrix4f pose, Vector3f normal, int packedOverlay, int packedLight, float alpha) {
-		renderQuad(consumer, pose, normal, packedOverlay, packedLight, alpha, 0, 0, 1, 1);
+	static void renderQuad(VertexConsumer consumer, Matrix4f pose, Vector3f normal, int packedOverlay, int packedLight, float alpha,
+			TextureAtlasSprite sprite) {
+		renderQuad(consumer, pose, normal, packedOverlay, packedLight, alpha, 0, 0, 1, 1, sprite);
 	}
 
-	static void renderQuad(VertexConsumer consumer, Matrix4f pose, Vector3f normal, int packedOverlay, int packedLight, float alpha, float minU, float minV, float maxU, float maxV) {
+	static void renderQuad(VertexConsumer consumer, Matrix4f pose, Vector3f normal, int packedOverlay, int packedLight, float alpha, float minU, float minV,
+			float maxU, float maxV, TextureAtlasSprite sprite) {
 		int minX = 0;
 		int minY = 0;
 		int maxY = 1;
 		int maxX = 1;
 
-		addVertex(pose, normal, consumer, maxY, minX, packedOverlay, packedLight, maxU, minV, alpha);
-		addVertex(pose, normal, consumer, minY, minX, packedOverlay, packedLight, maxU, maxV, alpha);
-		addVertex(pose, normal, consumer, minY, maxX, packedOverlay, packedLight, minU, maxV, alpha);
-		addVertex(pose, normal, consumer, maxY, maxX, packedOverlay, packedLight, minU, minV, alpha);
+		addVertex(pose, normal, consumer, sprite, maxY, minX, packedOverlay, packedLight, maxU, minV, alpha);
+		addVertex(pose, normal, consumer, sprite, minY, minX, packedOverlay, packedLight, maxU, maxV, alpha);
+		addVertex(pose, normal, consumer, sprite, minY, maxX, packedOverlay, packedLight, minU, maxV, alpha);
+		addVertex(pose, normal, consumer, sprite, maxY, maxX, packedOverlay, packedLight, minU, minV, alpha);
 	}
 
-	private static void addVertex(Matrix4f pose, Vector3f normal, VertexConsumer consumer, int pY, float pX, int packedOverlay, int packedLight, float u, float v, float alpha) {
+	private static void addVertex(Matrix4f pose, Vector3f normal, VertexConsumer consumer, TextureAtlasSprite sprite, int pY, float pX, int packedOverlay,
+			int packedLight, float u, float v, float alpha) {
 		Vector4f pos = new Vector4f(pX, pY, 0, 1.0F);
 		pose.transform(pos);
-		int color = ((int)(alpha * 255)) << 24 | 255 << 16 | 255 << 8 | 255;
-		consumer.addVertex(pos.x(), pos.y(), pos.z(), color, u, v, packedOverlay, packedLight, normal.x(), normal.y(), normal.z());
+		int color = ((int) (alpha * 255)) << 24 | 255 << 16 | 255 << 8 | 255;
+		consumer.addVertex(pos.x(), pos.y(), pos.z(), color, sprite.getU(u), sprite.getV(v), packedOverlay, packedLight, normal.x(), normal.y(), normal.z());
+	}
+
+	public static boolean isSpecialRenderer(ItemStackRenderState renderState) {
+		return false;
 	}
 }

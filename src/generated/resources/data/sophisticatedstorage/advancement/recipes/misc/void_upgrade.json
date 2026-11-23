@@ -1,15 +1,25 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "sophisticatedcore:item_enabled",
-      "itemRegistryName": "sophisticatedstorage:void_upgrade"
-    }
-  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "sophisticatedstorage:void_upgrade"
+        "recipes": {
+          "type": "minecraft:crafting_shaped",
+          "key": {
+            "B": "sophisticatedstorage:upgrade_base",
+            "E": "#c:ender_pearls",
+            "O": "#c:obsidians",
+            "R": "#c:dusts/redstone"
+          },
+          "pattern": [
+            " E ",
+            "OBO",
+            "ROR"
+          ],
+          "result": {
+            "id": "sophisticatedstorage:void_upgrade"
+          }
+        }
       },
       "trigger": "minecraft:recipe_unlocked"
     },

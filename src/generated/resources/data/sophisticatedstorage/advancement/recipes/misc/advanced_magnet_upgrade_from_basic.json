@@ -1,10 +1,4 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "sophisticatedcore:item_enabled",
-      "itemRegistryName": "sophisticatedstorage:advanced_magnet_upgrade"
-    }
-  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_magnet_upgrade": {
@@ -19,7 +13,23 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "sophisticatedstorage:advanced_magnet_upgrade_from_basic"
+        "recipes": {
+          "type": "minecraft:crafting_shaped",
+          "key": {
+            "D": "#c:gems/diamond",
+            "G": "#c:ingots/gold",
+            "M": "sophisticatedstorage:magnet_upgrade",
+            "R": "#c:dusts/redstone"
+          },
+          "pattern": [
+            " D ",
+            "GMG",
+            "RRR"
+          ],
+          "result": {
+            "id": "sophisticatedstorage:advanced_magnet_upgrade"
+          }
+        }
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -20,6 +20,7 @@
 
 # include sourcecode
 !src/
+src/generated/main/
 src/generated/resources/.cache/
 
 # include git important files

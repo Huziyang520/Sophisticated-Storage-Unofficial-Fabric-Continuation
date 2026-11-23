@@ -6,7 +6,6 @@
     }
   ],
   "type": "sophisticatedstorage:storage_tier_upgrade",
-  "category": "misc",
   "key": {
     "C": "#c:ingots/copper",
     "S": "sophisticatedstorage:limited_barrel_4"
@@ -17,7 +16,6 @@
     "CCC"
   ],
   "result": {
-    "count": 1,
     "id": "sophisticatedstorage:limited_copper_barrel_4"
   }
 }

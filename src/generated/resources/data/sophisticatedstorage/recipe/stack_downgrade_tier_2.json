@@ -6,7 +6,6 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "B": "sophisticatedstorage:upgrade_base",
     "F": "minecraft:flint",
@@ -18,7 +17,6 @@
     "FSF"
   ],
   "result": {
-    "count": 1,
     "id": "sophisticatedstorage:stack_downgrade_tier_2"
   }
 }

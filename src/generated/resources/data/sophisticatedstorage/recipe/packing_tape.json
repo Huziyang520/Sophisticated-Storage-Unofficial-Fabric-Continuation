@@ -5,13 +5,11 @@
     }
   ],
   "type": "minecraft:crafting_shapeless",
-  "category": "misc",
   "ingredients": [
     "#c:slime_balls",
     "minecraft:paper"
   ],
   "result": {
-    "count": 1,
     "id": "sophisticatedstorage:packing_tape"
   }
 }

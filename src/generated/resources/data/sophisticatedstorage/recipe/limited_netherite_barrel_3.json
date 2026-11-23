@@ -6,13 +6,11 @@
     }
   ],
   "type": "sophisticatedstorage:storage_tier_upgrade_shapeless",
-  "category": "misc",
   "ingredients": [
     "sophisticatedstorage:limited_diamond_barrel_3",
     "#c:ingots/netherite"
   ],
   "result": {
-    "count": 1,
     "id": "sophisticatedstorage:limited_netherite_barrel_3"
   }
 }

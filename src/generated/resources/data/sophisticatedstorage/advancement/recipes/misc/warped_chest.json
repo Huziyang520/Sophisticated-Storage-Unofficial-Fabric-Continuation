@@ -1,15 +1,26 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "sophisticatedcore:item_enabled",
-      "itemRegistryName": "sophisticatedstorage:chest"
-    }
-  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "sophisticatedstorage:warped_chest"
+        "recipes": {
+          "type": "minecraft:crafting_shaped",
+          "key": {
+            "P": "minecraft:warped_planks",
+            "R": "minecraft:redstone_torch"
+          },
+          "pattern": [
+            "PPP",
+            "PRP",
+            "PPP"
+          ],
+          "result": {
+            "components": {
+              "sophisticatedstorage:wood_type": "warped"
+            },
+            "id": "sophisticatedstorage:chest"
+          }
+        }
       },
       "trigger": "minecraft:recipe_unlocked"
     },

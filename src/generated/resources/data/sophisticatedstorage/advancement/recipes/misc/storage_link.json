@@ -1,10 +1,4 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "sophisticatedcore:item_enabled",
-      "itemRegistryName": "sophisticatedstorage:storage_link"
-    }
-  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_repeater": {
@@ -19,7 +13,22 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "sophisticatedstorage:storage_link"
+        "recipes": {
+          "type": "minecraft:crafting_shaped",
+          "key": {
+            "E": "#c:ender_pearls",
+            "P": "#minecraft:planks",
+            "R": "minecraft:repeater",
+            "S": "#c:stones"
+          },
+          "pattern": [
+            "EP",
+            "RS"
+          ],
+          "result": {
+            "id": "sophisticatedstorage:storage_link"
+          }
+        }
       },
       "trigger": "minecraft:recipe_unlocked"
     }

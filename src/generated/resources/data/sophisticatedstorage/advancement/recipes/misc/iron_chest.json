@@ -1,10 +1,4 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "sophisticatedcore:item_enabled",
-      "itemRegistryName": "sophisticatedstorage:iron_chest"
-    }
-  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_chest": {
@@ -19,7 +13,21 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "sophisticatedstorage:iron_chest"
+        "recipes": {
+          "type": "minecraft:crafting_shaped",
+          "key": {
+            "I": "#c:ingots/iron",
+            "S": "sophisticatedstorage:chest"
+          },
+          "pattern": [
+            "III",
+            "ISI",
+            "III"
+          ],
+          "result": {
+            "id": "sophisticatedstorage:iron_chest"
+          }
+        }
       },
       "trigger": "minecraft:recipe_unlocked"
     }

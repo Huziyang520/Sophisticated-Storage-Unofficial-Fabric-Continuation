@@ -1,10 +1,4 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "sophisticatedcore:item_enabled",
-      "itemRegistryName": "sophisticatedstorage:shulker_box"
-    }
-  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_brown_shulker_box": {
@@ -19,7 +13,20 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "sophisticatedstorage:brown_shulker_box_to_sophisticated"
+        "recipes": {
+          "type": "minecraft:crafting_shapeless",
+          "ingredients": [
+            "minecraft:brown_shulker_box",
+            "minecraft:redstone_torch"
+          ],
+          "result": {
+            "components": {
+              "sophisticatedcore:accent_color": -8170446,
+              "sophisticatedcore:main_color": -8170446
+            },
+            "id": "sophisticatedstorage:shulker_box"
+          }
+        }
       },
       "trigger": "minecraft:recipe_unlocked"
     }

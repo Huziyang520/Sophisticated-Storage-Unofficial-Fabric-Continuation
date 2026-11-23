@@ -6,7 +6,6 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "G": "#c:ingots/gold",
     "T": "sophisticatedstorage:basic_to_iron_tier_upgrade"
@@ -17,7 +16,6 @@
     "GGG"
   ],
   "result": {
-    "count": 1,
     "id": "sophisticatedstorage:basic_to_gold_tier_upgrade"
   }
 }

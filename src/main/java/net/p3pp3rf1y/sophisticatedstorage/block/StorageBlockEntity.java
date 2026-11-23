@@ -214,7 +214,6 @@ public abstract class StorageBlockEntity extends BlockEntity implements IControl
 		}
 	}
 
-	@Override
 	public void startOpen(ContainerUser user) {
 		if (!remove && !user.getLivingEntity().isSpectator() && level != null) {
 			getOpenersCounter().incrementOpeners(user.getLivingEntity(), level, getBlockPos(), getBlockState(), user.getContainerInteractionRange());
@@ -225,7 +224,6 @@ public abstract class StorageBlockEntity extends BlockEntity implements IControl
 		startOpen((ContainerUser) player);
 	}
 
-	@Override
 	public void stopOpen(ContainerUser user) {
 		if (!remove && !user.getLivingEntity().isSpectator() && level != null) {
 			getOpenersCounter().decrementOpeners(user.getLivingEntity(), level, getBlockPos(), getBlockState());
@@ -246,11 +244,11 @@ public abstract class StorageBlockEntity extends BlockEntity implements IControl
 		if (level == null || !(state.getBlock() instanceof StorageBlockBase storageBlock)) {
 			return;
 		}
-		Vec3i vec3i = storageBlock.getFacing(state).getNormal();
+		Vec3i vec3i = storageBlock.getFacing(state).getUnitVec3i();
 		double d0 = worldPosition.getX() + 0.5D + vec3i.getX() / 2.0D;
 		double d1 = worldPosition.getY() + 0.5D + vec3i.getY() / 2.0D;
 		double d2 = worldPosition.getZ() + 0.5D + vec3i.getZ() / 2.0D;
-		level.playSound(null, d0, d1, d2, sound, SoundSource.BLOCKS, 0.5F, level.random.nextFloat() * 0.1F + 0.9F);
+		level.playSound(null, d0, d1, d2, sound, SoundSource.BLOCKS, 0.5F, level.getRandom().nextFloat() * 0.1F + 0.9F);
 	}
 
 	@Override

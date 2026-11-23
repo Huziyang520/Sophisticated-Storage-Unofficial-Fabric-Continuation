@@ -1,10 +1,4 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "sophisticatedcore:item_enabled",
-      "itemRegistryName": "sophisticatedstorage:storage_input"
-    }
-  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_storage_io": {
@@ -19,7 +13,15 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "minecraft:storage_input_from_io"
+        "recipes": {
+          "type": "minecraft:crafting_shapeless",
+          "ingredients": [
+            "sophisticatedstorage:storage_io"
+          ],
+          "result": {
+            "id": "sophisticatedstorage:storage_input"
+          }
+        }
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -32,7 +34,7 @@
   ],
   "rewards": {
     "recipes": [
-      "minecraft:storage_input_from_io"
+      "sophisticatedstorage:storage_input_from_io"
     ]
   }
 }
