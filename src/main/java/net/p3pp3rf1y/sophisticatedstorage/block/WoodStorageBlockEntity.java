@@ -60,6 +60,7 @@ public abstract class WoodStorageBlockEntity extends StorageBlockEntity {
 	public void setWoodType(WoodType woodType) {
 		this.woodType = woodType;
 		setChanged();
+		setUpdateBlockRender();
 	}
 
 	@Override

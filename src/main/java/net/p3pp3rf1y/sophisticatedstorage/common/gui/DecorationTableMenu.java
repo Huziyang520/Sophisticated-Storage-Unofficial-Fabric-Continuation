@@ -31,10 +31,10 @@ import java.util.function.Consumer;
 
 public class DecorationTableMenu extends AbstractContainerMenu implements ISyncedContainer {
 	private static final String SET_INHERITANCE_ACTION = "setInheritance";
-	private static final Identifier EMPTY_RED_DYE_SLOT_BACKGROUND = SophisticatedStorage.getRL("item/empty_red_dye_slot");
-	private static final Identifier EMPTY_GREEN_DYE_SLOT_BACKGROUND = SophisticatedStorage.getRL("item/empty_green_dye_slot");
-	private static final Identifier EMPTY_BLUE_DYE_SLOT_BACKGROUND = SophisticatedStorage.getRL("item/empty_blue_dye_slot");
-	private static final Identifier EMPTY_MATERIAL_SLOT_BACKGROUND = SophisticatedStorage.getRL("item/empty_material_slot");
+	private static final Identifier EMPTY_RED_DYE_SLOT_BACKGROUND = SophisticatedStorage.getRL("container/slot/red_dye");
+	private static final Identifier EMPTY_GREEN_DYE_SLOT_BACKGROUND = SophisticatedStorage.getRL("container/slot/green_dye");
+	private static final Identifier EMPTY_BLUE_DYE_SLOT_BACKGROUND = SophisticatedStorage.getRL("container/slot/blue_dye");
+	private static final Identifier EMPTY_MATERIAL_SLOT_BACKGROUND = SophisticatedStorage.getRL("container/slot/material");
 	public static final int DECORATION_SLOT_PADDING = 12;
 	private final DecorationTableBlockEntity blockEntity;
 
@@ -150,11 +150,11 @@ public class DecorationTableMenu extends AbstractContainerMenu implements ISynce
 		x += 44;
 
 		ItemStackHandler dyes = blockEntity.getDyes();
-		addSlot(new SlotItemHandler(dyes, 0, x, yOffset).sophisticatedCore_setBackground(AtlasIds.BLOCKS, EMPTY_RED_DYE_SLOT_BACKGROUND));
+		addSlot(new SlotItemHandler(dyes, 0, x, yOffset).sophisticatedCore_setBackground(AtlasIds.GUI, EMPTY_RED_DYE_SLOT_BACKGROUND));
 		x += 18;
-		addSlot(new SlotItemHandler(dyes, 1, x, yOffset).sophisticatedCore_setBackground(AtlasIds.BLOCKS, EMPTY_GREEN_DYE_SLOT_BACKGROUND));
+		addSlot(new SlotItemHandler(dyes, 1, x, yOffset).sophisticatedCore_setBackground(AtlasIds.GUI, EMPTY_GREEN_DYE_SLOT_BACKGROUND));
 		x += 18;
-		addSlot(new SlotItemHandler(dyes, 2, x, yOffset).sophisticatedCore_setBackground(AtlasIds.BLOCKS, EMPTY_BLUE_DYE_SLOT_BACKGROUND));
+		addSlot(new SlotItemHandler(dyes, 2, x, yOffset).sophisticatedCore_setBackground(AtlasIds.GUI, EMPTY_BLUE_DYE_SLOT_BACKGROUND));
 		dyeSlotRange = new SlotRange(decorationSlotRange.firstSlot() + decorationSlotRange.numberOfSlots(), dyes.getSlotCount());
 
 		return y;
@@ -169,7 +169,7 @@ public class DecorationTableMenu extends AbstractContainerMenu implements ISynce
 					slotChangedListener.run();
 				}
 			}
-		}.sophisticatedCore_setBackground(AtlasIds.BLOCKS, EMPTY_MATERIAL_SLOT_BACKGROUND));
+		}.sophisticatedCore_setBackground(AtlasIds.GUI, EMPTY_MATERIAL_SLOT_BACKGROUND));
 		y += 18;
 		y += yPadding;
 		return y;

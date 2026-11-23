@@ -401,5 +401,11 @@
   "sophisticatedstorage.configuration.maxUpgradesPerStorage.tooltip": "Format: storage_type|upgrade_or_group|max_number\nExample: chest|stack_upgrades|2",
   "gui.sophisticatedstorage.narrate.global_tab_button": "Global Settings Tab",
   "key.category.sophisticatedstorage.main": "Sophisticated Storage",
-  "item.sophisticatedstorage.inaccessible_slot": "Inaccessible Slot"
+  "item.sophisticatedstorage.inaccessible_slot": "Inaccessible Slot",
+  "sophisticatedstorage.configuration.server": "Server Settings",
+  "sophisticatedstorage.configuration.client": "Client Settings",
+  "sophisticatedstorage.configuration.common": "Common Settings",
+  "sophisticatedstorage.configuration.voidAnythingEnabled": "Allow Voiding Anything"
+
+
 }

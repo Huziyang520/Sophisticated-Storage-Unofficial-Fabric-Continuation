@@ -294,7 +294,8 @@ public class Config {
 			public final ModConfigSpec.IntValue upgradeSlotCount;
 
 			public StorageConfig(ModConfigSpec.Builder builder, String storagePrefix, int inventorySlotCountDefault, int upgradeSlotCountDefault) {
-				builder.comment(storagePrefix + " Settings").push(storagePrefix.replace(" ", ""));
+				builder.comment(storagePrefix + " Settings").translation("sophisticatedstorage.configuration." + toConfigKey(storagePrefix))
+						.push(storagePrefix.replace(" ", ""));
 				inventorySlotCount = builder.comment("Number of inventory slots in the storage").defineInRange("inventorySlotCount", inventorySlotCountDefault, 1, 180);
 				upgradeSlotCount = builder.comment("Number of upgrade slots in the storage").defineInRange("upgradeSlotCount", upgradeSlotCountDefault, 0, 10);
 				builder.pop();
@@ -306,11 +307,35 @@ public class Config {
 			public final ModConfigSpec.IntValue upgradeSlotCount;
 
 			public LimitedBarrelConfig(ModConfigSpec.Builder builder, String storagePrefix, int baseSlotLimitMultiplierDefault, int upgradeSlotCountDefault) {
-				builder.comment(storagePrefix + " Settings").push(storagePrefix.replace(" ", ""));
+				builder.comment(storagePrefix + " Settings").translation("sophisticatedstorage.configuration." + toConfigKey(storagePrefix))
+						.push(storagePrefix.replace(" ", ""));
 				baseSlotLimitMultiplier = builder.comment("Multiplier that's used to calculate base slot limit").defineInRange("baseSlotLimitMultiplier", baseSlotLimitMultiplierDefault, 1, 8192);
 				upgradeSlotCount = builder.comment("Number of upgrade slots in the storage").defineInRange("upgradeSlotCount", upgradeSlotCountDefault, 0, 10);
 				builder.pop();
 			}
+		}
+
+		private static String toConfigKey(String storagePrefix) {
+			String[] parts = storagePrefix.split(" ");
+			StringBuilder key = new StringBuilder();
+			for (int i = 0; i < parts.length; i++) {
+				String part = switch (parts[i]) {
+					case "IV" -> "4";
+					case "III" -> "3";
+					case "II" -> "2";
+					case "I" -> "1";
+					default -> parts[i];
+				};
+
+				if (i == 0) {
+					key.append(Character.toLowerCase(part.charAt(0))).append(part.substring(1));
+				} else if (Character.isDigit(part.charAt(0))) {
+					key.append(part);
+				} else {
+					key.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
+				}
+			}
+			return key.toString();
 		}
 
 		public static class ShulkerBoxDisallowedItems {

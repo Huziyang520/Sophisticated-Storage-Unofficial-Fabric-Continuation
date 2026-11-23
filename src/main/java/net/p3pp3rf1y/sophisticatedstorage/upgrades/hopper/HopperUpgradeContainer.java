@@ -21,8 +21,8 @@ import net.p3pp3rf1y.sophisticatedstorage.upgrades.IOMode;
 import javax.annotation.Nullable;
 
 public class HopperUpgradeContainer extends UpgradeContainerBase<HopperUpgradeWrapper, HopperUpgradeContainer> {
-	public static final Pair<Identifier, Identifier> EMPTY_INPUT_FILTER_SLOT_BACKGROUND = new Pair<>(AtlasIds.BLOCKS, SophisticatedStorage.getRL("item/empty_input_filter_slot"));
-	public static final Pair<Identifier, Identifier> EMPTY_OUTPUT_FILTER_SLOT_BACKGROUND = new Pair<>(AtlasIds.BLOCKS, SophisticatedStorage.getRL("item/empty_output_filter_slot"));
+	public static final Pair<Identifier, Identifier> EMPTY_INPUT_FILTER_SLOT_BACKGROUND = new Pair<>(AtlasIds.GUI, SophisticatedStorage.getRL("container/slot/input_filter"));
+	public static final Pair<Identifier, Identifier> EMPTY_OUTPUT_FILTER_SLOT_BACKGROUND = new Pair<>(AtlasIds.GUI, SophisticatedStorage.getRL("container/slot/output_filter"));
 	private final ContentsFilterLogicContainer inputFilterLogicContainer;
 
 	private final ContentsFilterLogicContainer outputFilterLogicContainer;

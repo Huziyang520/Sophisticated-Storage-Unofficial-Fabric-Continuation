@@ -68,7 +68,11 @@ public abstract class StorageBlockEntity extends BlockEntity implements IControl
 
 	protected StorageBlockEntity(BlockPos pos, BlockState state, BlockEntityType<? extends StorageBlockEntity> blockEntityType) {
 		super(blockEntityType, pos, state);
-		storageWrapper = new StorageWrapper(() -> this::setChanged, () -> WorldHelper.notifyBlockUpdate(this), () -> {
+		storageWrapper = new StorageWrapper(() -> this::setChanged, () -> {
+			setUpdateBlockRender();
+			WorldHelper.notifyBlockUpdate(this);
+		}, () -> {
+			setUpdateBlockRender();
 			setChanged();
 			WorldHelper.notifyBlockUpdate(this);
 		}, this instanceof BarrelBlockEntity ? 4 : 1, this instanceof ICountDisplay || this instanceof IFillLevelDisplay) {
@@ -514,6 +518,7 @@ public abstract class StorageBlockEntity extends BlockEntity implements IControl
 			sophisticatedCore_invalidateCapabilities();
 		}
 		setChanged();
+		setUpdateBlockRender();
 		WorldHelper.notifyBlockUpdate(this);
 	}
 

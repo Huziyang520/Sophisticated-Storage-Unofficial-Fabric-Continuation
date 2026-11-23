@@ -189,6 +189,8 @@ public abstract class WoodStorageBlockBase extends StorageBlockBase implements I
 	protected void setRenderBlockRenderProperties(ItemStack stack, WoodStorageBlockEntity be) {
 		WoodStorageBlockItem.getWoodType(stack).ifPresent(be::setWoodType);
 		be.getStorageWrapper().setColors(StorageBlockItem.getMainColorFromComponentHolder(stack).orElse(-1), StorageBlockItem.getAccentColorFromComponentHolder(stack).orElse(-1));
+		be.setUpdateBlockRender();
+		WorldHelper.notifyBlockUpdate(be);
 	}
 
 	@Override

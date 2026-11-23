@@ -401,5 +401,14 @@
   "sophisticatedstorage.configuration.maxUpgradesPerStorage.tooltip": "格式：storage_type|upgrade_or_group|max_number\n示例：chest|stack_upgrades|2",
   "gui.sophisticatedstorage.narrate.global_tab_button": "全局设置标签页",
   "key.category.sophisticatedstorage.main": "精妙存储",
-  "item.sophisticatedstorage.inaccessible_slot": "不可访问槽位"
+  "item.sophisticatedstorage.inaccessible_slot": "不可访问槽位",
+  "neoforge.configuration.uitext.breadcrumb.order": "%1$s %2$s %3$s",
+  "neoforge.configuration.uitext.breadcrumb.separator": ">",
+  "neoforge.configuration.uitext.longstring": "该值过长，无法在界面中编辑，请在配置文件中修改。",
+  "sophisticatedstorage.configuration.server": "服务端设置",
+  "sophisticatedstorage.configuration.client": "客户端设置",
+  "sophisticatedstorage.configuration.common": "通用设置",
+  "sophisticatedstorage.configuration.voidAnythingEnabled": "允许销毁任意物品"
+
+
 }
