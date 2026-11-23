@@ -79,6 +79,10 @@ public class SimpleCompositeUnbakedModel implements UnbakedModel {
 						if (inlineModel instanceof CuboidModel cuboidModel && cuboidModel.geometry() instanceof UnbakedCuboidGeometry geometry) {
 							elements.addAll(geometry.elements());
 						}
+						Identifier parent = inlineModel.parent();
+						if (parent != null) {
+							addModelElements(baker, debugName, elements, baker.getModel(parent));
+						}
 					}));
 		}
 
