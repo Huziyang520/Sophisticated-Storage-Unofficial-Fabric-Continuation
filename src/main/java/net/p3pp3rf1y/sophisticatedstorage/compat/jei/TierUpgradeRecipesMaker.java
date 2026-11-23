@@ -29,6 +29,7 @@ import net.p3pp3rf1y.sophisticatedstorage.item.ChestBlockItem;
 import net.p3pp3rf1y.sophisticatedstorage.item.StorageBlockItem;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
@@ -71,20 +72,30 @@ public class TierUpgradeRecipesMaker {
 				}, 3, 3);
 
 				List<Ingredient> sourceIngredients = recipe.placementInfo().ingredients();
+				boolean isShapedRecipe = shaped && recipe instanceof ShapedRecipe;
+				List<Optional<Ingredient>> fullIngredients = isShapedRecipe
+						? expandShapedIngredients(recipe, ((ShapedRecipe) recipe).getWidth(), ((ShapedRecipe) recipe).getHeight())
+						: sourceIngredients.stream().map(Optional::of).toList();
 				List<Ingredient> ingredientsCopy = new ArrayList<>(sourceIngredients.size());
-				int i = 0;
-				for (Ingredient ingredient : sourceIngredients) {
+				for (int slot = 0; slot < fullIngredients.size(); slot++) {
+					Optional<Ingredient> optionalIngredient = fullIngredients.get(slot);
+					if (optionalIngredient.isEmpty()) {
+						if (isShapedRecipe) {
+							ingredientsCopy.add(Ingredient.of());
+						}
+						continue;
+					}
+					Ingredient ingredient = optionalIngredient.get();
 					List<ItemStack> ingredientItems = ingredient.items().map(holder -> new ItemStack(holder.value())).toList();
 					if (ingredientItems.size() == 1 && storageItem.getItem() == ingredientItems.getFirst().getItem()) {
 						ingredientsCopy.add(Ingredient.of(storageItem.getItem()));
-						craftinginventory.setItem(i, storageItem.copy());
+						craftinginventory.setItem(slot, storageItem.copy());
 					} else {
 						ingredientsCopy.add(ingredient);
 						if (!ingredient.isEmpty() && !ingredientItems.isEmpty()) {
-							craftinginventory.setItem(i, ingredientItems.getFirst());
+							craftinginventory.setItem(slot, ingredientItems.getFirst());
 						}
 					}
-					i++;
 				}
 				ItemStack result = ClientRecipeHelper.assemble(recipe, craftinginventory.asCraftInput());
 				Identifier id = Identifier.fromNamespaceAndPath(SophisticatedStorage.MOD_ID,
@@ -95,11 +106,12 @@ public class TierUpgradeRecipesMaker {
 				);
 
 				CraftingRecipe displayRecipe;
-				if (shaped && recipe instanceof ShapedRecipe shapedRecipe) {
-					List<Optional<Ingredient>> optionalIngredients = ingredientsCopy.stream().map(Optional::of).toList();
-					ShapedRecipePattern pattern = new ShapedRecipePattern(shapedRecipe.getWidth(), shapedRecipe.getHeight(), optionalIngredients, Optional.empty());
+				if (isShapedRecipe) {
+					ShapedRecipe shapedRecipe = (ShapedRecipe) recipe;
 					displayRecipe = new ShapedRecipe(RecipeBuilder.createCraftingCommonInfo(true),
-							new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""), pattern, ItemStackTemplate.fromNonEmptyStack(result));
+							new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""),
+							new ShapedRecipePattern(shapedRecipe.getWidth(), shapedRecipe.getHeight(), fullIngredients, Optional.empty()),
+							ItemStackTemplate.fromNonEmptyStack(result));
 				} else {
 					displayRecipe = new ShapelessRecipe(RecipeBuilder.createCraftingCommonInfo(true),
 							new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""), ItemStackTemplate.fromNonEmptyStack(result), ingredientsCopy);
@@ -108,6 +120,19 @@ public class TierUpgradeRecipesMaker {
 			});
 			return itemGroupRecipes;
 		});
+	}
+
+	private static List<Optional<Ingredient>> expandShapedIngredients(CraftingRecipe recipe, int width, int height) {
+		List<Optional<Ingredient>> fullIngredients = new ArrayList<>(Collections.nCopies(width * height, Optional.<Ingredient>empty()));
+		List<Ingredient> compactIngredients = recipe.placementInfo().ingredients();
+		var slotMap = recipe.placementInfo().slotsToIngredientIndex();
+		for (int slot = 0; slot < Math.min(slotMap.size(), fullIngredients.size()); slot++) {
+			int ingredientIndex = slotMap.getInt(slot);
+			if (ingredientIndex >= 0 && ingredientIndex < compactIngredients.size()) {
+				fullIngredients.set(slot, Optional.of(compactIngredients.get(ingredientIndex)));
+			}
+		}
+		return fullIngredients;
 	}
 
 	private static List<ItemStack> getDoubleChestItems(CraftingRecipe recipe) {

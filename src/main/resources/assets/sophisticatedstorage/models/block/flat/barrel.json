@@ -1,4 +1,5 @@
 {
+    "fabric:type": "sophisticatedstorage:barrel",
     "loader": "sophisticatedstorage:barrel",
     "partitioned_model_parts": {
         "tier": {

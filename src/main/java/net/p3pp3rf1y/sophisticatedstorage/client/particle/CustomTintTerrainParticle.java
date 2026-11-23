@@ -1,17 +1,20 @@
 package net.p3pp3rf1y.sophisticatedstorage.client.particle;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.TerrainParticle;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.p3pp3rf1y.sophisticatedcore.util.WorldHelper;
 import net.p3pp3rf1y.sophisticatedstorage.block.BarrelBlock;
+import net.p3pp3rf1y.sophisticatedstorage.block.BarrelBlockEntity;
+import net.p3pp3rf1y.sophisticatedstorage.client.render.BarrelBlockStateModelBase;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 
 @Environment(EnvType.CLIENT)
@@ -19,11 +22,15 @@ public class CustomTintTerrainParticle extends TerrainParticle {
 	public CustomTintTerrainParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, BlockState state, BlockPos pos) {
 		super(level, x, y, z, xSpeed, ySpeed, zSpeed, state);
 
-		int color;
+		int color = -1;
 		if (state.getBlock() instanceof BarrelBlock) {
-			color = Minecraft.getInstance().getBlockColors().getTintSource(state, 1000).colorAsTerrainParticle(state, level, pos);
-		} else {
-			color = Minecraft.getInstance().getBlockColors().getTintSource(state, 0).colorAsTerrainParticle(state, level, pos);
+			color = WorldHelper.getBlockEntity(level, pos, BarrelBlockEntity.class)
+					.map(be -> BarrelBlockStateModelBase.getMaterialParticleTintColor(be.getMaterials(), level, pos)).orElse(-1);
+			if (color != -1) {
+				rCol = 0.6F;
+				gCol = 0.6F;
+				bCol = 0.6F;
+			}
 		}
 		rCol *= (color >> 16 & 255) / 255.0F;
 		gCol *= (color >> 8 & 255) / 255.0F;

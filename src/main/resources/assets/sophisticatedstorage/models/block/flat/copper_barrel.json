@@ -1,4 +1,5 @@
 {
+  "fabric:type": "sophisticatedstorage:barrel",
   "loader": "sophisticatedstorage:barrel",
   "parent": "sophisticatedstorage:block/flat/barrel",
   "model_parts": {

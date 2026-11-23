@@ -143,35 +143,33 @@ public abstract class BarrelUnbakedModelBase implements UnbakedModel {
 		TextureSlots.Data.Builder overridesBuilder = new TextureSlots.Data.Builder();
 		textureOverrides.forEach(overridesBuilder::addTexture);
 		TextureSlots.Resolver resolver = new TextureSlots.Resolver();
-		ResolvedModel resolvedModel = model;
-		while (resolvedModel != null) {
-			resolver.addLast(resolvedModel.wrapped().textureSlots());
-			resolvedModel = resolvedModel.parent();
-		}
+		// Added first so it is resolved last and wins over the model's own slots.
+		resolver.addLast(overridesBuilder.build());
+		addTextureSlots(resolver, model, baker);
 		return resolver.resolve(model);
 	}
 
 	private TextureSlots findTopTextureSlots(ResolvedModel model, ModelBaker baker) {
 		TextureSlots.Resolver resolver = new TextureSlots.Resolver();
-		ResolvedModel resolvedModel = model;
-		while (resolvedModel != null) {
-			resolver.addLast(resolvedModel.wrapped().textureSlots());
-			if (resolvedModel.wrapped() instanceof SimpleCompositeUnbakedModel simpleCompositeModel) {
-				simpleCompositeModel.children().forEach((key, childModel) -> childModel
-						.ifLeft(modelLocation -> addTextureSlots(resolver, baker.getModel(modelLocation), baker, model.debugName() + "_" + key)));
-			}
-			resolvedModel = resolvedModel.parent();
-		}
+		addTextureSlots(resolver, model, baker);
 		return resolver.resolve(model);
 	}
 
-	private void addTextureSlots(TextureSlots.Resolver resolver, ResolvedModel model, ModelBaker baker, String debugName) {
+	private void addTextureSlots(TextureSlots.Resolver resolver, ResolvedModel model, ModelBaker baker) {
 		ResolvedModel resolvedModel = model;
 		while (resolvedModel != null) {
 			resolver.addLast(resolvedModel.wrapped().textureSlots());
 			if (resolvedModel.wrapped() instanceof SimpleCompositeUnbakedModel simpleCompositeModel) {
-				simpleCompositeModel.children().forEach((key, childModel) -> childModel
-						.ifLeft(modelLocation -> addTextureSlots(resolver, baker.getModel(modelLocation), baker, debugName + "_" + key)));
+				simpleCompositeModel.children().forEach((key, childModel) -> {
+					childModel.ifLeft(modelLocation -> addTextureSlots(resolver, baker.getModel(modelLocation), baker));
+					childModel.ifRight(inlineModel -> {
+						resolver.addLast(inlineModel.textureSlots());
+						Identifier inlineParent = inlineModel.parent();
+						if (inlineParent != null) {
+							addTextureSlots(resolver, baker.getModel(inlineParent), baker);
+						}
+					});
+				});
 			}
 			resolvedModel = resolvedModel.parent();
 		}

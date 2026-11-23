@@ -1,4 +1,5 @@
 {
+    "fabric:type": "sophisticatedstorage:simple_composite",
     "loader": "sophisticatedstorage:simple_composite",
     "parts": {
         "core_without_top": {
