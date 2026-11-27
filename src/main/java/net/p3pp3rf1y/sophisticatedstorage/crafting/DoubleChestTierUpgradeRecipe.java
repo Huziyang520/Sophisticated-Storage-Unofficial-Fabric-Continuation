@@ -39,7 +39,7 @@ public class DoubleChestTierUpgradeRecipe extends ShapedRecipe implements IWrapp
 	public ItemStack assemble(CraftingInput input) {
 		ItemStack upgradedStorage = super.assemble(input);
 		getDoubleChest(input).ifPresent(originalStorage -> {
-			upgradedStorage.applyComponents(originalStorage.getComponents());
+			upgradedStorage.applyComponents(originalStorage.getComponentsPatch());
 		});
 		if (upgradedStorage.sophisticatedCore_has(ModCoreDataComponents.STORAGE_UUID)) {
 			StackStorageWrapper storageWrapper = StackStorageWrapper.fromStack(upgradedStorage);

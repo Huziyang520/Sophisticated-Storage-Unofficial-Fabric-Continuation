@@ -39,7 +39,7 @@ public class StorageTierUpgradeRecipe extends ShapedRecipe implements IWrapperRe
 	public ItemStack assemble(CraftingInput input) {
 		ItemStack upgradedStorage = super.assemble(input);
 		getOriginalStorage(input).ifPresent(originalStorage -> {
-			upgradedStorage.applyComponents(originalStorage.getComponents());
+			upgradedStorage.applyComponents(originalStorage.getComponentsPatch());
 		});
 		if (upgradedStorage.sophisticatedCore_has(ModCoreDataComponents.STORAGE_UUID)) {
 			StackStorageWrapper storageWrapper = StackStorageWrapper.fromStack(upgradedStorage);

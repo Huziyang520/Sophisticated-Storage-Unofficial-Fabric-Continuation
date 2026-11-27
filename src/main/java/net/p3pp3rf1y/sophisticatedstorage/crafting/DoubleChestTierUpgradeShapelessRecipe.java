@@ -52,7 +52,7 @@ public class DoubleChestTierUpgradeShapelessRecipe extends ShapelessRecipe imple
 	@Override
 	public ItemStack assemble(CraftingInput input) {
 		ItemStack upgradedStorage = compose.assemble(input);
-		getDoubleChest(input).ifPresent(originalStorage -> upgradedStorage.applyComponents(originalStorage.getComponents()));
+		getDoubleChest(input).ifPresent(originalStorage -> upgradedStorage.applyComponents(originalStorage.getComponentsPatch()));
 		if (upgradedStorage.sophisticatedCore_has(ModCoreDataComponents.STORAGE_UUID)) {
 			StackStorageWrapper storageWrapper = StackStorageWrapper.fromStack(upgradedStorage);
 			StorageBlockItem.setNumberOfInventorySlots(upgradedStorage, storageWrapper.getDefaultNumberOfInventorySlots() * 2);
