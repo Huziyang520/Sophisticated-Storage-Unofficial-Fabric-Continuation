@@ -170,7 +170,7 @@ public class LimitedBarrelRenderer extends BarrelRendererBase<LimitedBarrelBlock
 			Font font = Minecraft.getInstance().font;
 			float countDisplayXOffset = -font.getSplitter().stringWidth(countString) / 2f;
 			poseStack.translate(countDisplayXOffset, 0, 0);
-			submitNodeCollector.submitText(poseStack, 0, 0, countString.getVisualOrderText(), false, Font.DisplayMode.NORMAL, renderState.lightCoords,
+			submitNodeCollector.order(1).submitText(poseStack, 0, 0, countString.getVisualOrderText(), false, Font.DisplayMode.NORMAL, renderState.lightCoords,
 					renderState.slotColors.get(displayItemIndex), 0, 0);
 			poseStack.popPose();
 		}

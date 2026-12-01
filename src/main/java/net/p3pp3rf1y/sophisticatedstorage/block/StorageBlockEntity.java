@@ -306,6 +306,17 @@ public abstract class StorageBlockEntity extends BlockEntity implements IControl
 		super.setRemoved();
 	}
 
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		if (!isBeingUpgraded && !chunkBeingUnloaded && level != null) {
+			removeFromController();
+			if (!level.isClientSide() && shouldDropContents()) {
+				dropContents();
+			}
+		}
+		super.preRemoveSideEffects(pos, state);
+	}
+
 	@Nullable
 	@Override
 	public ClientboundBlockEntityDataPacket getUpdatePacket() {

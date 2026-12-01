@@ -32,6 +32,7 @@ import net.p3pp3rf1y.sophisticatedcore.platform.DeferredHolder;
 import net.p3pp3rf1y.sophisticatedcore.platform.DeferredRegister;
 import net.p3pp3rf1y.sophisticatedcore.platform.RegistryRegistrationContext;
 import net.p3pp3rf1y.sophisticatedcore.util.BlockItemBase;
+import net.p3pp3rf1y.sophisticatedstorage.item.TooltipBlockItem;
 import net.p3pp3rf1y.sophisticatedcore.util.IMenuTypeExtension;
 import net.p3pp3rf1y.sophisticatedstorage.Config;
 import net.p3pp3rf1y.sophisticatedstorage.SophisticatedStorage;
@@ -250,8 +251,10 @@ public class ModBlocks {
 	public static final Supplier<ControllerBlock> CONTROLLER = BLOCKS.register(CONTROLLER_REG_NAME, ControllerBlock::new);
 	private static final String STORAGE_LINK_REG_NAME = "storage_link";
 	public static final Supplier<StorageLinkBlock> STORAGE_LINK = BLOCKS.register(STORAGE_LINK_REG_NAME, StorageLinkBlock::new);
-	public static final DeferredHolder<Item, BlockItem> CONTROLLER_ITEM = ITEMS.register(CONTROLLER_REG_NAME, () -> new BlockItemBase(CONTROLLER.get(), blockItemProperties()));
-	public static final Supplier<BlockItem> STORAGE_LINK_ITEM = ITEMS.register(STORAGE_LINK_REG_NAME, () -> new BlockItemBase(STORAGE_LINK.get(), blockItemProperties()));
+	public static final DeferredHolder<Item, BlockItem> CONTROLLER_ITEM = ITEMS.register(CONTROLLER_REG_NAME,
+			() -> new TooltipBlockItem(CONTROLLER.get(), blockItemProperties(), "block.sophisticatedstorage.controller.tooltip"));
+	public static final Supplier<BlockItem> STORAGE_LINK_ITEM = ITEMS.register(STORAGE_LINK_REG_NAME,
+			() -> new TooltipBlockItem(STORAGE_LINK.get(), blockItemProperties(), "block.sophisticatedstorage.storage_link.tooltip"));
 	public static final String STORAGE_IO_REG_NAME = "storage_io";
 	public static final Supplier<StorageIOBlock> STORAGE_IO = BLOCKS.register(STORAGE_IO_REG_NAME, StorageIOBlock::new);
 	public static final String STORAGE_INPUT_REG_NAME = "storage_input";

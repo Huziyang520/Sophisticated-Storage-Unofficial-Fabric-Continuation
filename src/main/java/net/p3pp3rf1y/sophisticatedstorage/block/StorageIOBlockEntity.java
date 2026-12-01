@@ -196,4 +196,13 @@ public class StorageIOBlockEntity extends BlockEntity implements IControllerBoun
 
 		super.setRemoved();
 	}
+
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		if (!chunkBeingUnloaded && level != null) {
+			removeFromController();
+			unlinkFromController();
+		}
+		super.preRemoveSideEffects(pos, state);
+	}
 }

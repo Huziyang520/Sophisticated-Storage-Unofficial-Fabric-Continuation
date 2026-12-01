@@ -568,6 +568,13 @@ public abstract class BarrelBlockStateModelBase implements BlockStateModel {
 	}
 
 	@Override
+	public Material.Baked particleMaterial(BlockAndTintGetter level, BlockPos pos, BlockState state) {
+		// Refresh from the block entity at this position instead of reusing the last-rendered barrel's state.
+		setModelPropertiesFromBlockEntity(level, pos, state);
+		return particleMaterial();
+	}
+
+	@Override
 	public int materialFlags() {
 		return 0;
 	}

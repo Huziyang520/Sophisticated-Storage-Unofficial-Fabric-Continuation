@@ -356,9 +356,9 @@ public class ChestBlock extends WoodStorageBlockBase implements SimpleWaterlogge
 		if (state.getValue(TYPE) != ChestType.SINGLE) {
 			level.getBlockEntity(pos, ModBlocks.CHEST_BLOCK_ENTITY_TYPE.get()).ifPresent(be -> {
 				be.setDestroyedByPlayer();
+				BlockPos otherPartPos = pos.relative(getConnectedDirection(state));
 				if ((be.isPacked() || Boolean.TRUE.equals(Config.COMMON.dropPacked.get())) && !be.isMainChest()) {
 					//copy storage wrapper to "not main" chest so that its data can be transferred to stack properly
-					BlockPos otherPartPos = pos.relative(getConnectedDirection(state));
 					level.getBlockEntity(otherPartPos, ModBlocks.CHEST_BLOCK_ENTITY_TYPE.get())
 							.ifPresent(mainBe -> {
 								be.getStorageWrapper().load(mainBe.getStorageWrapper().save(new CompoundTag()));
@@ -368,6 +368,12 @@ public class ChestBlock extends WoodStorageBlockBase implements SimpleWaterlogge
 								contentsTag.put(StorageWrapper.CONTENTS_TAG, new CompoundTag());
 								mainBe.getStorageWrapper().load(contentsTag);
 							});
+				}
+				if (be.isPacked() || Boolean.TRUE.equals(Config.COMMON.dropPacked.get())) {
+					BlockState otherPartState = level.getBlockState(otherPartPos);
+					if (otherPartState.is(this) && otherPartState.getValue(TYPE) != ChestType.SINGLE) {
+						level.removeBlock(otherPartPos, false);
+					}
 				}
 			});
 		}

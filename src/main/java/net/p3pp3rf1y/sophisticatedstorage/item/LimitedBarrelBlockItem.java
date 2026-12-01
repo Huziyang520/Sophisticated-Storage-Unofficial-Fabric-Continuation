@@ -19,6 +19,7 @@ public class LimitedBarrelBlockItem extends BarrelBlockItem {
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder,
 			TooltipFlag tooltipFlag) {
+		super.appendHoverText(stack, context, tooltipDisplay, tooltipAdder, tooltipFlag);
 		if (getBlock() instanceof LimitedBarrelBlock limitedBarrelBlock) {
 			int numberOfInventorySlots = limitedBarrelBlock.getNumberOfInventorySlots();
 			String translationKey = numberOfInventorySlots == 1 ? "limited_barrel_singular" : "limited_barrel_plural";

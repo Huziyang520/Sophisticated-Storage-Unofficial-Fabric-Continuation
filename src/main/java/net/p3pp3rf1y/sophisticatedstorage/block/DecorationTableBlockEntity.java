@@ -458,10 +458,27 @@ public class DecorationTableBlockEntity extends BlockEntity {
 		return remainingParts;
 	}
 
+	private static boolean isDyeable(ItemStack stack) {
+		return stack.has(DataComponents.DYED_COLOR)
+				|| stack.is(net.minecraft.world.item.Items.LEATHER_HELMET)
+				|| stack.is(net.minecraft.world.item.Items.LEATHER_CHESTPLATE)
+				|| stack.is(net.minecraft.world.item.Items.LEATHER_LEGGINGS)
+				|| stack.is(net.minecraft.world.item.Items.LEATHER_BOOTS)
+				|| stack.is(net.minecraft.world.item.Items.LEATHER_HORSE_ARMOR);
+	}
+
 	public void dropContents() {
 		InventoryHelper.dropItems(decorativeBlocks, level, worldPosition);
 		InventoryHelper.dropItems(dyes, level, worldPosition);
 		InventoryHelper.dropItems(storageBlock, level, worldPosition);
+	}
+
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		if (level != null && !level.isClientSide()) {
+			dropContents();
+		}
+		super.preRemoveSideEffects(pos, state);
 	}
 
 	public record TintDecorationResult(ItemStack result, Map<TagKey<Item>, Integer> requiredDyeParts) {
@@ -623,7 +640,7 @@ public class DecorationTableBlockEntity extends BlockEntity {
 				return List.of(new ItemStack(ModBlocks.LIMITED_BARREL_3_ITEM.get()), new ItemStack(ModBlocks.CHEST_ITEM.get()), new ItemStack(ModBlocks.SHULKER_BOX_ITEM.get()));
 			}
 		});
-		ITEM_DECORATORS.put(stack -> stack.has(DataComponents.DYED_COLOR), new IItemDecorator() {
+		ITEM_DECORATORS.put(DecorationTableBlockEntity::isDyeable, new IItemDecorator() {
 			@Override
 			public boolean supportsMaterials(ItemStack input) {
 				return false;

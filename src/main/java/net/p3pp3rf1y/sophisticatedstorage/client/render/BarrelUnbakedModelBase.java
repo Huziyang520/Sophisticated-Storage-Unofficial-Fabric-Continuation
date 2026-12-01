@@ -336,9 +336,14 @@ public abstract class BarrelUnbakedModelBase implements UnbakedModel {
 		Map<String, Map<BarrelModelPart, TextureAtlasSprite>> particleIcons = new HashMap<>();
 		resolvedWoodModelParts.forEach((woodName, modelParts) -> {
 			Map<BarrelModelPart, TextureAtlasSprite> textures = new EnumMap<>(BarrelModelPart.class);
+			Map<BarrelModelPart, BarrelModelPartDefinition> definitions = woodModelPartDefinitions.getOrDefault(woodName, Collections.emptyMap());
 			modelParts.forEach((part, model) -> {
 				if (part == BarrelModelPart.BASE || part == BarrelModelPart.TINTABLE_MAIN) {
-					textures.put(part, model.resolveParticleMaterial(findTopTextureSlots(model, baker), baker).sprite());
+					BarrelModelPartDefinition definition = definitions.get(part);
+					TextureSlots textureSlots = definition == null
+							? findTopTextureSlots(model, baker)
+							: resolvePartTextureSlots(model, definition.textures(), baker);
+					textures.put(part, model.resolveParticleMaterial(textureSlots, baker).sprite());
 				}
 			});
 			particleIcons.put(woodName, textures);

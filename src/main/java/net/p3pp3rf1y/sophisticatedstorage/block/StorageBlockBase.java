@@ -152,14 +152,8 @@ public abstract class StorageBlockBase extends BlockBase implements IStorageBloc
 
 	@Override
 	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean isMoving) {
-		WorldHelper.getBlockEntity(level, pos, StorageBlockEntity.class).ifPresent(b -> {
-			b.removeFromController();
-			if (b.shouldDropContents()) {
-				b.dropContents();
-			}
-			level.updateNeighbourForOutputSignal(pos, this);
-		});
-
+		// Contents and controller links are handled in BlockEntity.preRemoveSideEffects, before the entity is removed.
+		level.updateNeighbourForOutputSignal(pos, this);
 		super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
 	}
 

@@ -73,7 +73,7 @@ public class DecorationTableBlock extends BlockBase implements EntityBlock {
 
 	@Override
 	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-		level.getBlockEntity(pos, ModBlocks.DECORATION_TABLE_BLOCK_ENTITY_TYPE.get()).ifPresent(DecorationTableBlockEntity::dropContents);
+		// Contents are dropped in DecorationTableBlockEntity.preRemoveSideEffects, before the entity is removed.
 		super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
 	}
 
