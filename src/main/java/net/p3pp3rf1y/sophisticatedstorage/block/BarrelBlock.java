@@ -135,6 +135,9 @@ public class BarrelBlock extends WoodStorageBlockBase {
 		if (level.isClientSide()) {
 			return InteractionResult.SUCCESS;
 		}
+		if (WorldHelper.getBlockEntity(level, pos, WoodStorageBlockEntity.class).map(WoodStorageBlockEntity::isPacked).orElse(false)) {
+			return InteractionResult.PASS;
+		}
 
 		player.awardStat(Stats.OPEN_BARREL);
 		player.sophisticatedCore_openMenu(

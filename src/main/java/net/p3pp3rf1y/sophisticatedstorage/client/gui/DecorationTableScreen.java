@@ -30,6 +30,7 @@ import net.p3pp3rf1y.sophisticatedstorage.block.DecorationTableBlockEntity;
 import net.p3pp3rf1y.sophisticatedstorage.common.gui.DecorationTableMenu;
 import net.p3pp3rf1y.sophisticatedstorage.init.ModItems;
 import net.p3pp3rf1y.sophisticatedstorage.util.DecorationHelper;
+import org.joml.Matrix3x2fStack;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -482,6 +483,7 @@ public class DecorationTableScreen extends AbstractContainerScreen<DecorationTab
 	private static class BlockPreview extends CompositeWidgetBase<WidgetBase> {
 		private static final int DEFAULT_X_ROTATION = 30;
 		private static final int DEFAULT_Y_ROTATION = 45;
+		private static final float PREVIEW_SCALE = 3f;
 		private final List<ItemStack> previewStacks = new ArrayList<>();
 		private float xAxisRotation = DEFAULT_X_ROTATION;
 		private float yAxisRotation = DEFAULT_Y_ROTATION;
@@ -563,7 +565,15 @@ public class DecorationTableScreen extends AbstractContainerScreen<DecorationTab
 			updateRotations();
 
 			float yCenter = (getHeight() - (previewStackButtons.isEmpty() ? 0 : 20)) / 2f;
-			guiGraphics.item(previewStack, Math.round(x + getWidth() / 2f - 8), Math.round(y + yCenter - 8));
+			float centerX = x + getWidth() / 2f;
+			float centerY = y + yCenter;
+			Matrix3x2fStack pose = guiGraphics.pose();
+			pose.pushMatrix();
+			pose.translate(centerX, centerY);
+			pose.scale(PREVIEW_SCALE, PREVIEW_SCALE);
+			pose.translate(-8f, -8f);
+			net.p3pp3rf1y.sophisticatedcore.client.gui.utils.RotatingItemRenderer.render(guiGraphics, previewStack, 0, 0, xAxisRotation, yAxisRotation, 0.625f);
+			pose.popMatrix();
 		}
 
 		private void updateRotations() {
