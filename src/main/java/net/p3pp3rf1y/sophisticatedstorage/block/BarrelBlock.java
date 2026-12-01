@@ -132,6 +132,10 @@ public class BarrelBlock extends WoodStorageBlockBase {
 
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+		if (level.isClientSide()) {
+			return InteractionResult.SUCCESS;
+		}
+
 		player.awardStat(Stats.OPEN_BARREL);
 		player.sophisticatedCore_openMenu(
 				new SimpleMenuProvider(

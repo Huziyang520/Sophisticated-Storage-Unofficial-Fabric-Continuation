@@ -149,6 +149,14 @@ public abstract class WoodStorageBlockBase extends StorageBlockBase implements I
 	@Override
 	public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
 		if (level.isClientSide()) {
+			// Apply the item's appearance immediately so the client does not render the default wood/color for one tick.
+			WorldHelper.getBlockEntity(level, pos, WoodStorageBlockEntity.class).ifPresent(be -> {
+				setRenderBlockRenderProperties(stack, be);
+				be.setPacked(WoodStorageBlockItem.isPacked(stack));
+				if (be.shouldShowTier() != StorageBlockItem.showsTier(stack)) {
+					be.toggleTierVisiblity();
+				}
+			});
 			return;
 		}
 
