@@ -36,6 +36,7 @@ public class Config {
 	}
 
 	private static final String MAX_UPGRADES_MATCHER = "([a-z0-9_]+\\|[a-z0-9_/.-]+\\|\\d+)";
+	private static final String REGISTRY_NAME_MATCHER = "([a-z0-9_.-]+:[a-z0-9_/.-]+)";
 
 	public static final Client CLIENT;
 	public static final ModConfigSpec CLIENT_SPEC;
@@ -340,13 +341,14 @@ public class Config {
 
 		public static class ShulkerBoxDisallowedItems {
 			private final ModConfigSpec.BooleanValue containerItemsDisallowed;
-			private final ModConfigSpec.ConfigValue<List<String>> disallowedItemsList;
+			private final ModConfigSpec.ConfigValue<List<? extends String>> disallowedItemsList;
 			private boolean initialized = false;
 			private Set<Item> disallowedItemsSet = null;
 
 			ShulkerBoxDisallowedItems(ModConfigSpec.Builder builder) {
 				builder.push("shulkerBoxDisallowedItems");
-				disallowedItemsList = builder.comment("List of items that are not allowed to be put in shulkerboxes - e.g. \"minecraft:bundle\"").define("disallowedItems", new ArrayList<>());
+				disallowedItemsList = builder.comment("List of items that are not allowed to be put in shulkerboxes - e.g. \"minecraft:bundle\"")
+						.defineList("disallowedItems", new ArrayList<>(), mapping -> ((String) mapping).matches(REGISTRY_NAME_MATCHER));
 				containerItemsDisallowed = builder.comment("Determines if container items (those that override canFitInsideContainerItems to false) are able to fit in shulker boxes")
 						.define("containerItemsDisallowed", false);
 				builder.pop();
