@@ -119,6 +119,7 @@ public class ClientEventHandler {
 	}
 
 	public static void registerHandlers() {
+		registerModelDeserializers();
 		ModelLoadingPlugin.register(ClientEventHandler::onInitializeModelLoader);
 		registerKeyMappings();
 		registerLayers();
@@ -143,13 +144,18 @@ public class ClientEventHandler {
 		ClientPlayConnectionEvents.JOIN.register(ClientEventHandler::onPlayerLoggingIn);
 	}
 
-	private static void onInitializeModelLoader(ModelLoadingPlugin.Context context) {
+	private static void registerModelDeserializers() {
+		// Registered once at client init: the deserializer registry is a persistent static map that
+		// rejects duplicate ids, and the JSON deserializers must exist before any resource reload reads model json.
 		UnbakedModelDeserializer.register(SophisticatedStorage.getIdentifier("barrel"),
 				(json, deserializationContext) -> BarrelUnbakedModel.Loader.INSTANCE.read(json, deserializationContext));
 		UnbakedModelDeserializer.register(SophisticatedStorage.getIdentifier("limited_barrel"),
 				(json, deserializationContext) -> LimitedBarrelUnbakedModel.Loader.INSTANCE.read(json, deserializationContext));
 		UnbakedModelDeserializer.register(SophisticatedStorage.getIdentifier("simple_composite"),
 				(json, deserializationContext) -> SimpleCompositeUnbakedModel.Loader.INSTANCE.read(json, deserializationContext));
+	}
+
+	private static void onInitializeModelLoader(ModelLoadingPlugin.Context context) {
 		BarrelBlockStateModelResolver.register(context);
 		StaticStorageModelResolver.register(context);
 	}

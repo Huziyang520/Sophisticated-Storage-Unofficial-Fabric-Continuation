@@ -80,33 +80,15 @@ public enum BlockSide implements StringRepresentable {
 	}
 
 	public Direction toDirection(Direction baseHorizontalDirection, VerticalFacing baseVerticalFacing) {
+		// TOP/BOTTOM are anchored to the world's up/down so the advanced hopper's default faces are
+		// always up (input) and down (output), independent of how the storage block is rotated.
 		return switch (this) {
-			case TOP -> {
-				if (baseVerticalFacing == VerticalFacing.NO) {
-					if (baseHorizontalDirection == Direction.UP) {
-						yield Direction.SOUTH;
-					} else if (baseHorizontalDirection == Direction.DOWN) {
-						yield Direction.NORTH;
-					}
-					yield Direction.UP;
-				}
-				yield baseVerticalFacing == VerticalFacing.UP ? baseHorizontalDirection.getOpposite() : baseHorizontalDirection;
-			}
-			case BOTTOM -> {
-				if (baseVerticalFacing == VerticalFacing.NO) {
-					if (baseHorizontalDirection == Direction.UP) {
-						yield Direction.NORTH;
-					} else if (baseHorizontalDirection == Direction.DOWN) {
-						yield Direction.SOUTH;
-					}
-					yield Direction.DOWN;
-				}
-				yield baseVerticalFacing == VerticalFacing.UP ? baseHorizontalDirection : baseHorizontalDirection.getOpposite();
-			}
-			case FRONT -> baseVerticalFacing == VerticalFacing.NO ? baseHorizontalDirection : baseVerticalFacing.getDirection();
-			case BACK -> baseVerticalFacing == VerticalFacing.NO ? baseHorizontalDirection.getOpposite() : baseVerticalFacing.getDirection().getOpposite();
-			case LEFT -> baseVerticalFacing == VerticalFacing.NO && baseHorizontalDirection.getAxis() == Direction.Axis.Y ? Direction.EAST : baseHorizontalDirection.getClockWise();
-			case RIGHT -> baseVerticalFacing == VerticalFacing.NO && baseHorizontalDirection.getAxis() == Direction.Axis.Y ? Direction.WEST : baseHorizontalDirection.getCounterClockWise();
+			case TOP -> Direction.UP;
+			case BOTTOM -> Direction.DOWN;
+			case FRONT -> baseHorizontalDirection;
+			case BACK -> baseHorizontalDirection.getOpposite();
+			case LEFT -> baseHorizontalDirection.getAxis() == Direction.Axis.Y ? Direction.EAST : baseHorizontalDirection.getClockWise();
+			case RIGHT -> baseHorizontalDirection.getAxis() == Direction.Axis.Y ? Direction.WEST : baseHorizontalDirection.getCounterClockWise();
 		};
 	}
 }

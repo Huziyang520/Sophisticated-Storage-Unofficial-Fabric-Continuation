@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.material.MapColor;
+import net.p3pp3rf1y.sophisticatedcore.init.ModRecipes;
 import net.p3pp3rf1y.sophisticatedcore.platform.DeferredHolder;
 import net.p3pp3rf1y.sophisticatedcore.platform.DeferredRegister;
 import net.p3pp3rf1y.sophisticatedcore.platform.RegistryRegistrationContext;
@@ -381,6 +382,9 @@ public class ModBlocks {
 		RecipeSynchronization.synchronizeRecipeSerializer(SHULKER_BOX_FROM_CHEST_RECIPE_SERIALIZER.get());
 		RecipeSynchronization.synchronizeRecipeSerializer(FLAT_TOP_BARREL_TOGGLE_RECIPE_SERIALIZER.get());
 		RecipeSynchronization.synchronizeRecipeSerializer(BARREL_MATERIAL_RECIPE_SERIALIZER.get());
+		// Upgrade recipes (advanced_hopper, advanced_magnet, ...) use the core's upgrade_next_tier serializer.
+		// 26.3 only syncs recipes whose serializer is opted in, so without this they never reach the client and JEI cannot show them.
+		RecipeSynchronization.synchronizeRecipeSerializer(ModRecipes.UPGRADE_NEXT_TIER_SERIALIZER.get());
 		registerCapabilities();
 	}
 
