@@ -23,7 +23,6 @@ import net.p3pp3rf1y.sophisticatedcore.util.InventoryHelper;
 import net.p3pp3rf1y.sophisticatedstorage.block.ControllerBlockEntity;
 import net.p3pp3rf1y.sophisticatedstorage.init.ModItems;
 import net.p3pp3rf1y.sophisticatedstorage.item.StorageToolItem;
-import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.jspecify.annotations.Nullable;
 
@@ -149,32 +148,34 @@ public class ControllerRenderer implements BlockEntityRenderer<ControllerBlockEn
 		int green = color >> 8 & 255;
 		int blue = color & 255;
 		submitNodeCollector.submitCustomGeometry(poseStack, LINES, (pose, buffer) -> {
-			Matrix4f matrix = pose.pose();
 			float minX = pos.getX();
 			float minY = pos.getY();
 			float minZ = pos.getZ();
 			float maxX = minX + 1;
 			float maxY = minY + 1;
 			float maxZ = minZ + 1;
-			addLine(buffer, matrix, minX, minY, minZ, maxX, minY, minZ, red, green, blue);
-			addLine(buffer, matrix, maxX, minY, minZ, maxX, minY, maxZ, red, green, blue);
-			addLine(buffer, matrix, maxX, minY, maxZ, minX, minY, maxZ, red, green, blue);
-			addLine(buffer, matrix, minX, minY, maxZ, minX, minY, minZ, red, green, blue);
-			addLine(buffer, matrix, minX, maxY, minZ, maxX, maxY, minZ, red, green, blue);
-			addLine(buffer, matrix, maxX, maxY, minZ, maxX, maxY, maxZ, red, green, blue);
-			addLine(buffer, matrix, maxX, maxY, maxZ, minX, maxY, maxZ, red, green, blue);
-			addLine(buffer, matrix, minX, maxY, maxZ, minX, maxY, minZ, red, green, blue);
-			addLine(buffer, matrix, minX, minY, minZ, minX, maxY, minZ, red, green, blue);
-			addLine(buffer, matrix, maxX, minY, minZ, maxX, maxY, minZ, red, green, blue);
-			addLine(buffer, matrix, maxX, minY, maxZ, maxX, maxY, maxZ, red, green, blue);
-			addLine(buffer, matrix, minX, minY, maxZ, minX, maxY, maxZ, red, green, blue);
+			addLine(buffer, pose, minX, minY, minZ, maxX, minY, minZ, red, green, blue);
+			addLine(buffer, pose, maxX, minY, minZ, maxX, minY, maxZ, red, green, blue);
+			addLine(buffer, pose, maxX, minY, maxZ, minX, minY, maxZ, red, green, blue);
+			addLine(buffer, pose, minX, minY, maxZ, minX, minY, minZ, red, green, blue);
+			addLine(buffer, pose, minX, maxY, minZ, maxX, maxY, minZ, red, green, blue);
+			addLine(buffer, pose, maxX, maxY, minZ, maxX, maxY, maxZ, red, green, blue);
+			addLine(buffer, pose, maxX, maxY, maxZ, minX, maxY, maxZ, red, green, blue);
+			addLine(buffer, pose, minX, maxY, maxZ, minX, maxY, minZ, red, green, blue);
+			addLine(buffer, pose, minX, minY, minZ, minX, maxY, minZ, red, green, blue);
+			addLine(buffer, pose, maxX, minY, minZ, maxX, maxY, minZ, red, green, blue);
+			addLine(buffer, pose, maxX, minY, maxZ, maxX, maxY, maxZ, red, green, blue);
+			addLine(buffer, pose, minX, minY, maxZ, minX, maxY, maxZ, red, green, blue);
 		});
 	}
 
-	private static void addLine(com.mojang.blaze3d.vertex.VertexConsumer buffer, Matrix4f pose, float x1, float y1, float z1, float x2, float y2, float z2,
+	private static void addLine(com.mojang.blaze3d.vertex.VertexConsumer buffer, PoseStack.Pose pose, float x1, float y1, float z1, float x2, float y2, float z2,
 			int red, int green, int blue) {
-		buffer.addVertex(pose, x1, y1, z1).setColor(red, green, blue, 255);
-		buffer.addVertex(pose, x2, y2, z2).setColor(red, green, blue, 255);
+		float normalX = x2 - x1;
+		float normalY = y2 - y1;
+		float normalZ = z2 - z1;
+		buffer.addVertex(pose, x1, y1, z1).setColor(red, green, blue, 255).setNormal(pose, normalX, normalY, normalZ).setLineWidth(2);
+		buffer.addVertex(pose, x2, y2, z2).setColor(red, green, blue, 255).setNormal(pose, normalX, normalY, normalZ).setLineWidth(2);
 	}
 
 	@Override
